@@ -230,6 +230,8 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     sizer_22->Add( m_addFile, 0, wxEXPAND, 0 );
     sizer_22->Add( 5, 5, 0, wxEXPAND, 0 );
     m_removeFile = new wxButton( m_mainPanel1, wxID_ANY, _( "Remove" ) );
+    m_removeFile->Bind( wxEVT_UPDATE_UI, &SQLServerNewDB::OnRemoveFileUpdateUI, this );
+    m_removeFile->Bind( wxEVT_BUTTON, &SQLServerNewDB::OnRemoveFile, this );
     m_removeFile->Enable( false );
     sizer_22->Add( m_removeFile, 0, 0, 0 );
     sizer_18->Add( 5, 5, 0, wxEXPAND, 0 );
@@ -347,6 +349,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     sizer_4->Add( static_line_1, 0, wxEXPAND, 0 );
     
     auto sizer_16 = CreateStdDialogButtonSizer( wxOK | wxCANCEL | wxHELP );
+    sizer_4->Add( sizer_16, 0, wxALIGN_RIGHT, 0 );
     
 //    sizer_16->Add(0, 0, 0, 0, 0);
 //    sizer_16->Add(0, 0, 0, 0, 0);
@@ -354,7 +357,6 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
 //    sizer_16->Add(0, 0, 0, 0, 0);
 //    sizer_16->Add(0, 0, 0, 0, 0);
     sizer_3->Add(5, 5, 0, wxEXPAND, 0);
-    sizer_2->Add( sizer_16, 0, wxALIGN_RIGHT, 0 );
     sizer_2->Add(5, 5, 0, wxEXPAND, 0);
     
     m_mainPanel3->SetSizer( sizer_28 );
@@ -420,8 +422,26 @@ void SQLServerNewDB::OnEnteringDBName(wxCommandEvent &event)
     m_files->SetCellValue( 1, 0, logValue );
 }
 
-void  SQLServerNewDB::OnAddFiles(wxCommandEvent &event)
+void SQLServerNewDB::OnAddFiles(wxCommandEvent &event)
 {
     m_files->AppendRows();
+}
+
+void SQLServerNewDB::OnRemoveFileUpdateUI(wxUpdateUIEvent &event)
+{
+    int count = m_files->GetNumberRows();
+    if( count > 2 )
+        event.Enable( true );
+    else
+        event.Enable( false );
+}
+
+void SQLServerNewDB::OnRemoveFile(wxCommandEvent &event)
+{
+    int row = m_files->GetNumberRows() - 1;
+    auto rows = m_files->GetSelectedRows();
+    if( rows.GetCount() > 0 )
+        row = rows[0];
+    m_files->DeleteRows( row );
 }
 

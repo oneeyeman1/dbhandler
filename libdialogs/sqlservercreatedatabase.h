@@ -80,6 +80,8 @@ protected:
     void OnCellLeftClick(wxGridEvent &event);
     void OnEnteringDBName(wxCommandEvent &event);
     void OnAddFiles(wxCommandEvent &event);
+    void OnRemoveFileUpdateUI(wxUpdateUIEvent &event);
+    void OnRemoveFile(wxCommandEvent &event);
 }; // wxGlade: end class
 
 
