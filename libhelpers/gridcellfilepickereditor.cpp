@@ -9,7 +9,7 @@ GridCellFilePickerEditor::GridCellFilePickerEditor(const wxString &message, cons
 
 void GridCellFilePickerEditor::Create(wxWindow* parent, wxWindowID id, wxEvtHandler* evtHandler)
 {
-    m_control = new wxFilePickerCtrl( parent, id, wxEmptyString, m_message, m_wildcard, wxDefaultPosition, wxDefaultSize, m_style );
+    m_control = new wxFilePickerCtrl( parent, id, wxEmptyString, m_message, m_wildcard, wxDefaultPosition, wxDefaultSize, wxFLP_USE_TEXTCTRL | wxFLP_OPEN );
     wxGridCellEditor::Create( parent, id, evtHandler );
 }
 
