@@ -199,11 +199,6 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->SetColLabelValue( 4, _( "Autogrowth / Maxsize" ) );
     m_files->SetColLabelValue( 5, _( "Path" ) );
     m_files->SetColLabelValue( 6, _( "File Name" ) );
-    m_files->SetColSize( 0, -1 );
-    m_files->SetColSize( 1, -1 );
-    m_files->SetColSize( 2, -1 );
-    m_files->SetColSize( 3, -1 );
-    m_files->SetColSize( 4, -1 );
     m_files->SetCellValue( 0, 1, "Rows Data" );
     m_files->SetReadOnly( 0, 1 );;
     m_files->SetCellValue( 0, 2, "PRIMARY" );
@@ -222,7 +217,14 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->SetCellEditor( 1, 3, new wxGridCellNumberEditor( 3, 16000000 ) );
     m_files->SetCellValue( 1, 3, "4" );
     m_files->SetCellValue( 1, 4, _( "By 10% / Unlimited" ) );
-    m_files->SetReadOnly( 1, 4 );;
+    m_files->SetReadOnly( 1, 4 );
+    m_files->SetColSize( 0, -1 );
+//    m_files->SetColSize( 1, -1 );
+//    m_files->SetColSize( 2, -1 );
+    m_files->SetColSize( 3, -1 );
+    m_files->SetColSize( 4, -1 );
+    m_files->SetColSize( 5, -1 );
+    m_files->SetColSize( 6, -1 );
     sizer_21->Add( m_files, 1, wxEXPAND, 0 );
     sizer_19->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_22 = new wxBoxSizer( wxHORIZONTAL );
@@ -350,14 +352,12 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     static_line_1 = new wxStaticLine( m_panel, wxID_ANY );
     sizer_4->Add( static_line_1, 0, wxEXPAND, 0 );
     
-    auto sizer_16 = CreateStdDialogButtonSizer( wxOK | wxCANCEL | wxHELP );
+    auto sizer_16 = new wxStdDialogButtonSizer();
+    sizer_16->Add( new wxButton( m_panel, wxID_OK, "OK" ) );
+    sizer_16->Add( new wxButton( m_panel, wxID_CANCEL, "Cancel" ) );
+    sizer_16->Add( new wxButton( m_panel, wxID_HELP, "Help" ) );
+    sizer_16->Realize();
     sizer_4->Add( sizer_16, 0, wxALIGN_RIGHT, 0 );
-    
-//    sizer_16->Add(0, 0, 0, 0, 0);
-//    sizer_16->Add(0, 0, 0, 0, 0);
-//    sizer_16->Add(0, 0, 0, 0, 0);
-//    sizer_16->Add(0, 0, 0, 0, 0);
-//    sizer_16->Add(0, 0, 0, 0, 0);
     sizer_3->Add(5, 5, 0, wxEXPAND, 0);
     sizer_2->Add(5, 5, 0, wxEXPAND, 0);
     
