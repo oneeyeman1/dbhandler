@@ -24,6 +24,7 @@
 #include "wx/utils.h"
 #include "database.h"
 
+#include "gridcellfilepickerrenderer.h"
 #include "gridcellfilepickereditor.h"
 #include "sqlservercreatedatabase.h"
 
@@ -212,6 +213,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->SetCellValue( 0, 4, _( "By 1 MB / Unlimited" ) );
     m_files->SetReadOnly( 0, 4 );
     m_files->SetCellEditor( 0, 5, new GridCellFilePickerEditor );
+    m_files->SetCellRenderer( 0, 5, new GridCellFilePickerRenderer );
     m_files->SetCellValue( 1, 0, "_log" );
     m_files->SetCellValue( 1, 1, "Log" );
     m_files->SetReadOnly( 1, 1 );;
