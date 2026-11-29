@@ -21,7 +21,7 @@ void GridCellFilePickerRenderer::Draw(wxGrid& grid, wxGridCellAttr& attr, wxDC& 
 //    wxGridCellStringRenderer::Draw( grid, attr, dc, textRect, row, col, isSelected );
     wxRendererNative::Get().DrawPushButton( &grid, dc, btnRect, 0 );
     dc.SetTextForeground( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
-    dc.DrawLabel( "Browse...", btnRect, wxALIGN_CENTER );
+    dc.DrawLabel( "...", btnRect, wxALIGN_CENTER );
 }
 
 wxGridCellRenderer *GridCellFilePickerRenderer::Clone() const
