@@ -209,6 +209,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->GoToCell( 0, 1 );
     m_files->EnableCellEditControl();
     auto size = editor1->GetWindow()->GetSize();
+    m_files->DisableCellEditControl();
     m_files->SetCellValue( 0, 1, "Rows Data" );
     m_files->SetReadOnly( 0, 1 );;
     m_files->SetCellValue( 0, 2, "PRIMARY" );
