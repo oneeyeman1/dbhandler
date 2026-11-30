@@ -199,6 +199,16 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->SetColLabelValue( 4, _( "Autogrowth / Maxsize" ) );
     m_files->SetColLabelValue( 5, _( "Path" ) );
     m_files->SetColLabelValue( 6, _( "File Name" ) );
+    const wxString choices[] =
+    {
+        "Rows Data",
+        "Logs"
+    };
+    auto editor1 = new wxGridCellChoiceEditor( 2, choices );
+    m_files->SetCellEditor( 0, 1, editor1 );
+    m_files->GoToCell( 0, 1 );
+    m_files->EnableCellEditControl();
+    auto size = editor1->GetWindow()->GetSize();
     m_files->SetCellValue( 0, 1, "Rows Data" );
     m_files->SetReadOnly( 0, 1 );;
     m_files->SetCellValue( 0, 2, "PRIMARY" );
@@ -219,12 +229,13 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->SetCellValue( 1, 4, _( "By 10% / Unlimited" ) );
     m_files->SetReadOnly( 1, 4 );
     m_files->SetColSize( 0, -1 );
-//    m_files->SetColSize( 1, -1 );
+    m_files->SetColSize( 1, size.GetWidth() );
 //    m_files->SetColSize( 2, -1 );
     m_files->SetColSize( 3, -1 );
     m_files->SetColSize( 4, -1 );
     m_files->SetColSize( 5, -1 );
     m_files->SetColSize( 6, -1 );
+    m_files->SetCellEditor( 0, 1, new wxGridCellTextEditor );
     sizer_21->Add( m_files, 1, wxEXPAND, 0 );
     sizer_19->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_22 = new wxBoxSizer( wxHORIZONTAL );
