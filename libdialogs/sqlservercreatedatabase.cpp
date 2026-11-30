@@ -426,7 +426,14 @@ void SQLServerNewDB::OnEnteringDBName(wxCommandEvent &event)
 
 void SQLServerNewDB::OnAddFiles(wxCommandEvent &event)
 {
+    const wxString choices[] =
+    {
+        "Rows Data",
+        "Logs"
+    };
     m_files->AppendRows();
+    auto count = m_files->GetNumberRows();
+    m_files->SetCellEditor( count - 1, 1, new wxGridCellChoiceEditor( 2, choices ) );
 }
 
 void SQLServerNewDB::OnRemoveFileUpdateUI(wxUpdateUIEvent &event)
