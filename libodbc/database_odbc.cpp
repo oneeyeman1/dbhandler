@@ -776,6 +776,10 @@ int ODBCDatabase::Connect(const std::wstring &selectedDSN, std::vector<std::wstr
         }
         if( ret == SQL_NO_DATA )
         {
+            ret = SQLFreeHandle( SQL_HANDLE_DBC, m_hdbc );
+            m_hdbc = 0;
+            ret = SQLFreeHandle( SQL_HANDLE_ENV, m_env );
+            m_env = 0;
             errorMsg.push_back( L"Connection cancelled" );
             return 0;
         }
