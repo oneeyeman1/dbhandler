@@ -534,6 +534,7 @@
     <ClCompile Include="selecttables.cpp" />
     <ClCompile Include="sqlserveraddfilespec.cpp" />
     <ClCompile Include="sqlservercreatedatabase.cpp" />
+    <ClCompile Include="sqlservernewfilegroup.cpp" />
     <ClCompile Include="toolbarsetup.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -570,6 +571,7 @@
     <ClInclude Include="selecttables.h" />
     <ClInclude Include="sqlserveraddfilespec.h" />
     <ClInclude Include="sqlservercreatedatabase.h" />
+    <ClInclude Include="sqlservernewfilegroup.h" />
     <ClInclude Include="toolbarsetup.h" />
   </ItemGroup>
   <ItemGroup>

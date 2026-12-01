@@ -25,7 +25,7 @@ public:
 
     SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& title, Database *db, std::unique_ptr<CreateDBOptions> &options);
 private:
-
+    std::map<wxString, std::tuple<bool, bool> > m_filegroups;
 protected:
     // begin wxGlade: SQLServerNewDB::attributes
     wxPanel* m_panel;
@@ -82,6 +82,7 @@ protected:
     void OnAddFiles(wxCommandEvent &event);
     void OnRemoveFileUpdateUI(wxUpdateUIEvent &event);
     void OnRemoveFile(wxCommandEvent &event);
+    void OnCellChanged(wxGridEvent &event);
 }; // wxGlade: end class
 
 

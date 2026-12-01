@@ -8,7 +8,7 @@
 // Example for compiling a multi file project under Linux using g++:
 //  g++ main.cpp $(wx-config --libs) $(wx-config --cxxflags) -o MyApp Dialog1.cpp Frame1.cpp
 //
-
+#include <tuple>
 #include <wx/wx.h>
 #include <wx/image.h>
 
@@ -26,6 +26,7 @@
 
 #include "gridcellfilepickerrenderer.h"
 #include "gridcellfilepickereditor.h"
+#include "sqlservernewfilegroup.h"
 #include "sqlservercreatedatabase.h"
 
 #ifdef __WXGTK__
@@ -199,19 +200,30 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->SetColLabelValue( 4, _( "Autogrowth / Maxsize" ) );
     m_files->SetColLabelValue( 5, _( "Path" ) );
     m_files->SetColLabelValue( 6, _( "File Name" ) );
-    const wxString choices[] =
+    const wxString choices1[] =
     {
         "Rows Data",
         "Logs"
     };
-    auto editor1 = new wxGridCellChoiceEditor( 2, choices );
+    auto editor1 = new wxGridCellChoiceEditor( 2, choices1 );
     m_files->SetCellEditor( 0, 1, editor1 );
     m_files->GoToCell( 0, 1 );
     m_files->EnableCellEditControl();
-    auto size = editor1->GetWindow()->GetSize();
+    auto sizeCol11 = editor1->GetWindow()->GetSize();
     m_files->DisableCellEditControl();
     m_files->SetCellValue( 0, 1, "Rows Data" );
-    m_files->SetReadOnly( 0, 1 );;
+    m_files->SetReadOnly( 0, 1 );
+    const wxString choices2[] =
+    {
+        "PRIMARY",
+        "<new filegroup>"
+    };
+    auto editor2 = new wxGridCellChoiceEditor( 2, choices1 );
+    m_files->SetCellEditor( 0, 2, editor2 );
+    m_files->GoToCell( 0, 2 );
+    m_files->EnableCellEditControl();
+    auto sizeCol2 = editor1->GetWindow()->GetSize();
+    m_files->DisableCellEditControl();
     m_files->SetCellValue( 0, 2, "PRIMARY" );
     m_files->SetReadOnly( 0, 2 );
     m_files->SetCellEditor( 0, 3, new wxGridCellNumberEditor( 3, 16000000 ) );
@@ -230,13 +242,14 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->SetCellValue( 1, 4, _( "By 10% / Unlimited" ) );
     m_files->SetReadOnly( 1, 4 );
     m_files->SetColSize( 0, -1 );
-    m_files->SetColSize( 1, size.GetWidth() );
-//    m_files->SetColSize( 2, -1 );
+    m_files->SetColSize( 1, sizeCol11.GetWidth() );
+    m_files->SetColSize( 2, sizeCol2.GetWidth() );
     m_files->SetColSize( 3, -1 );
     m_files->SetColSize( 4, -1 );
     m_files->SetColSize( 5, -1 );
     m_files->SetColSize( 6, -1 );
     m_files->SetCellEditor( 0, 1, new wxGridCellTextEditor );
+    m_files->Bind( wxEVT_GRID_CELL_CHANGED, &SQLServerNewDB::OnCellChanged, this );
     sizer_21->Add( m_files, 1, wxEXPAND, 0 );
     sizer_19->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_22 = new wxBoxSizer( wxHORIZONTAL );
@@ -427,7 +440,7 @@ void SQLServerNewDB::OnCellLeftClick(wxGridEvent &event)
     event.Skip();
 }
 
-void SQLServerNewDB::OnEnteringDBName(wxCommandEvent &event)
+void SQLServerNewDB::OnEnteringDBName(wxCommandEvent &WXUNUSED(event))
 {
     auto value = m_dbName->GetValue();
     m_files->SetCellValue( 0, 0, value );
@@ -436,16 +449,26 @@ void SQLServerNewDB::OnEnteringDBName(wxCommandEvent &event)
     m_files->SetCellValue( 1, 0, logValue );
 }
 
-void SQLServerNewDB::OnAddFiles(wxCommandEvent &event)
+void SQLServerNewDB::OnAddFiles(wxCommandEvent &WXUNUSED(event))
 {
-    const wxString choices[] =
+    const wxString choices1[] =
     {
         "Rows Data",
         "Logs"
     };
     m_files->AppendRows();
     auto count = m_files->GetNumberRows();
-    m_files->SetCellEditor( count - 1, 1, new wxGridCellChoiceEditor( 2, choices ) );
+    m_files->SetCellEditor( count - 1, 1, new wxGridCellChoiceEditor( 2, choices1 ) );
+    m_files->SetCellValue( count - 1, 1, "Rows Data" );
+    const wxString choices2[] =
+    {
+        "PRIMARY",
+        "<new filegroup>"
+    };
+    m_files->SetCellEditor( count - 1, 2, new wxGridCellChoiceEditor( 2, choices2 ) );
+    m_files->SetCellValue( count - 1, 2, "PRIMARY" );
+    m_files->SetCellEditor( count - 1, 3, new wxGridCellNumberEditor( 3, 16000000 ) );
+    m_files->SetCellValue( count - 1, 3, "3" );
 }
 
 void SQLServerNewDB::OnRemoveFileUpdateUI(wxUpdateUIEvent &event)
@@ -457,7 +480,7 @@ void SQLServerNewDB::OnRemoveFileUpdateUI(wxUpdateUIEvent &event)
         event.Enable( false );
 }
 
-void SQLServerNewDB::OnRemoveFile(wxCommandEvent &event)
+void SQLServerNewDB::OnRemoveFile(wxCommandEvent &WXUNUSED(event))
 {
     int row = m_files->GetNumberRows() - 1;
     auto rows = m_files->GetSelectedRows();
@@ -466,3 +489,18 @@ void SQLServerNewDB::OnRemoveFile(wxCommandEvent &event)
     m_files->DeleteRows( row );
 }
 
+void SQLServerNewDB::OnCellChanged(wxGridEvent &event)
+{
+    if( event.GetCol() == 2 )
+    {
+        wxString value = m_files->GetCellValue( event.GetRow(), 2 );
+        if( value == "<new filegroup>" )
+        {
+            SQLServerNewFilegroup dlg( nullptr, wxID_ANY, "" );
+            if( dlg.ShowModal() == wxID_OK )
+            {
+                auto value = dlg.GetFilegroup();
+            }
+        }
+    }
+}
