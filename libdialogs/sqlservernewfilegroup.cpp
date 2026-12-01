@@ -67,6 +67,7 @@ SQLServerNewFilegroup::SQLServerNewFilegroup(wxWindow* parent, wxWindowID id, co
     // end wxGlade
     FindWindowById( wxID_OK, this )->Enable( false );
     FindWindowById( wxID_OK, this )->Bind( wxEVT_UPDATE_UI, &SQLServerNewFilegroup::OnOKUpdateUI, this );
+    FindWindowById( wxID_OK, this )->Bind( wxEVT_BUTTON, &SQLServerNewFilegroup::OnOK, this );
 }
 
 void SQLServerNewFilegroup::OnOKUpdateUI(wxUpdateUIEvent &event)

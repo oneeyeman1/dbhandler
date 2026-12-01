@@ -83,6 +83,7 @@ protected:
     void OnRemoveFileUpdateUI(wxUpdateUIEvent &event);
     void OnRemoveFile(wxCommandEvent &event);
     void OnCellChanged(wxGridEvent &event);
+    void SOnFilesEditorCreated(wxGridEditorCreatedEvent &event);;
 }; // wxGlade: end class
 
 
