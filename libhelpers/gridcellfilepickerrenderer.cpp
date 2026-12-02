@@ -14,18 +14,20 @@ void GridCellFilePickerRenderer::Draw(wxGrid& grid, wxGridCellAttr& attr, wxDC& 
     btnWidth = 24;
 #endif
     wxRect textRect( rect.x, rect.y, rect.width - btnWidth, rect.height );
-    wxRect btnRect( rect.GetRight() - btnWidth, rect.y, btnWidth, rect.height );
+    m_btnRect.SetX( rect.GetRight() - btnWidth );
+    m_btnRect.SetY( rect.y );
+    m_btnRect.SetWidth( btnWidth );
+    m_btnRect.SetHeight( rect.height );
     SetTextColoursAndFont( grid, attr, dc, isSelected );
     wxString value = grid.GetCellValue( row, col );
     grid.DrawTextRectangle( dc, value, textRect, wxALIGN_LEFT, wxALIGN_CENTRE );
 //    wxGridCellStringRenderer::Draw( grid, attr, dc, textRect, row, col, isSelected );
-    wxRendererNative::Get().DrawPushButton( &grid, dc, btnRect, 0 );
+    wxRendererNative::Get().DrawPushButton( &grid, dc, m_btnRect, 0 );
     dc.SetTextForeground( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
-    dc.DrawLabel( "...", btnRect, wxALIGN_CENTER );
+    dc.DrawLabel( "...", m_btnRect, wxALIGN_CENTER );
 }
 
 wxGridCellRenderer *GridCellFilePickerRenderer::Clone() const
 {
     return new GridCellFilePickerRenderer( *this );
 }
-
