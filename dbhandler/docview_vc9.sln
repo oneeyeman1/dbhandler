@@ -72,6 +72,9 @@ EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "mysql", "..\libmysql\mysql.vcxproj", "{33992568-0337-47DF-8C4D-05FB71CA4D1C}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "tabledataedit", "..\libtabledataedit\tabledataedit.vcxproj", "{20EE2CF1-151F-4ABB-B49B-77F15D0C42DC}"
+	ProjectSection(ProjectDependencies) = postProject
+		{0648152E-163C-4DEC-A801-EDE84491C474} = {0648152E-163C-4DEC-A801-EDE84491C474}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "helpers", "..\libhelpers\helpers.vcxproj", "{0648152E-163C-4DEC-A801-EDE84491C474}"
 	ProjectSection(ProjectDependencies) = postProject
