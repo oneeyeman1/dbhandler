@@ -509,10 +509,19 @@ void SQLServerNewDB::OnCellChanged(wxGridEvent &event)
             if( dlg.ShowModal() == wxID_OK )
             {
                 auto newgroup = dlg.GetFilegroup();
-                m_filegroups[std::get<0>( newgroup )] = std::make_tuple( std::get<1>( newgroup ), std::get<1>( newgroup ) );
-                wxChoice *editor = dynamic_cast<wxChoice *>( m_files->GetCellEditor( event.GetRow(), event.GetCol() ) );
-                editor->Insert( std::get<0>( newgroup ), 1 );
+                auto editor = m_files->GetCellEditor( event.GetRow(), event.GetCol() );
+                wxChoice *choice = dynamic_cast<wxChoice *>( editor->GetWindow() );
+                choice->Clear();
+                choice->Append( "PRIMAR" );
+                for( auto group : m_filegroups )
+                {
+                    choice->Append( std::get<0>( group ) );
+                }
+                choice->Append( std::get<0>( newgroup ) );
+                choice->Append( "<new filegroup>" );
                 m_files->SetCellValue( event.GetRow(), 2, std::get<0>( newgroup ) );
+                editor->DecRef();
+                m_filegroups[std::get<0>( newgroup )] = std::make_tuple( std::get<1>( newgroup ), std::get<1>( newgroup ) );
             }
         }
     }
