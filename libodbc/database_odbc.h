@@ -99,9 +99,9 @@ protected:
     virtual int DropForeignKey(std::wstring &command, DatabaseTable *tableName, const std::wstring &keyName, bool logOnly, const std::vector<FKField *> &foreignKey, std::vector<std::wstring> &errorMsg) override;
     virtual int CreateUpdateValidationRule(bool isNew, const std::wstring &name, const std::wstring &rule, const int type, const std::wstring &message, std::vector<std::wstring> &errorMsg) override;
 private:
-    SQLHENV m_env;
-    SQLHDBC m_hdbc;
-    SQLHSTMT m_hstmt;
+    SQLHENV m_env = 0;
+    SQLHDBC m_hdbc = 0;
+    SQLHSTMT m_hstmt = 0;
     SQLHWND m_handle;
     bool m_ask;
     SQLUSMALLINT m_statementsNumber;
