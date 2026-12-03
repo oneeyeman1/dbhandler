@@ -51,6 +51,9 @@
     <ClInclude Include="gridcellfilepickereditor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="gridcellfilepickerrenderer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="typecombobox.cpp">
@@ -81,6 +84,9 @@
       <Filter>Source Fles</Filter>
     </ClCompile>
     <ClCompile Include="gridcellfilepickereditor.cpp">
+      <Filter>Source Fles</Filter>
+    </ClCompile>
+    <ClCompile Include="gridcellfilepickerrenderer.cpp">
       <Filter>Source Fles</Filter>
     </ClCompile>
   </ItemGroup>
