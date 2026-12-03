@@ -70,7 +70,13 @@ libdialogs_la_SOURCES =  \
 	dbfieldmaint.cpp \
 	dbfieldmaint.h \
 	sqlservercreatedatabase.cpp \
-	sqlservercreatedatabase.h
+	sqlservercreatedatabase.h \
+	changeautogrowth.cpp \
+	changeautogrowth.h \
+	dbowner.cpp \
+	dbowner.h \
+	sqlservernewfilegroup.cpp \
+	sqlservernewfilegroup.h
 
 libdialogs_la_CXXFLAGS = -DwxUSE_MASKED_EDIT \
 	-I../../dbinterface \
