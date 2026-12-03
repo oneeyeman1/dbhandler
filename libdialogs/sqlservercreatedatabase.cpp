@@ -23,7 +23,7 @@
 #include "wx/animate.h"
 #include "wx/utils.h"
 #include "database.h"
-
+#include "dbowner.h"
 #include "gridcellfilepickerrenderer.h"
 #include "gridcellfilepickereditor.h"
 #include "sqlservernewfilegroup.h"
@@ -172,9 +172,10 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     auto sizer_20 = new wxBoxSizer( wxHORIZONTAL );
     grid_sizer_2->Add( sizer_20, 1, wxEXPAND, 0 );
     m_ownerName = new wxTextCtrl( m_mainPanel1, wxID_ANY, _( "<default>" ) );
-    sizer_20->Add( m_ownerName, 0, wxEXPAND, 0 );
+    sizer_20->Add( m_ownerName, 1, wxEXPAND, 0 );
     sizer_20->Add( 5, 5, 0, wxEXPAND, 0 );
     m_browse = new wxButton( m_mainPanel1, wxID_ANY, "..." );
+    m_browse->Bind( wxEVT_BUTTON, &SQLServerNewDB::OnBrowseOnwer, this );
     sizer_20->Add( m_browse, 0, 0, 0 );
     m_fullText = new wxCheckBox( m_mainPanel1, wxID_ANY, _( "Use full text indexing" ) );
     m_fullText->Enable( false );
@@ -230,6 +231,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->SetCellValue( 0, 3, "3" );
     m_files->SetCellValue( 0, 4, _( "By 1 MB / Unlimited" ) );
     m_files->SetReadOnly( 0, 4 );
+    m_files->SetCellRenderer( 0, 4, new GridCellFilePickerRenderer );
     m_files->SetCellRenderer( 1, 4, new GridCellFilePickerRenderer );
     m_files->SetCellEditor( 0, 5, new GridCellFilePickerEditor );
     m_files->SetCellRenderer( 0, 5, new GridCellFilePickerRenderer );
@@ -527,4 +529,9 @@ void SQLServerNewDB::SOnFilesEditorCreated(wxGridEditorCreatedEvent &event)
             editor->Insert( groups.first, pos++ );
         }
     }
+}
+void SQLServerNewDB::OnBrowseOnwer(wxCommandEvent &event)
+{
+    SelectDBOwner dlg( nullptr, wxID_ANY, "" );
+    dlg.ShowModal();
 }
