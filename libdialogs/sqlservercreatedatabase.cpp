@@ -285,6 +285,9 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_label10 = new wxStaticText( m_mainPanel2, wxID_ANY, _( "Collation:" ) );
     grid_sizer_3->Add( m_label10, 0, wxALIGN_CENTER_VERTICAL, 0 );
     m_collation = new wxChoice( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, nullptr );
+    auto collations = dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_collations;
+    m_collation->Set( collations );
+    m_collation->SetSelection( 0 );
     grid_sizer_3->Add( m_collation, 0, 0, 0 );
     m_label11 = new wxStaticText( m_mainPanel2, wxID_ANY, _( "Recovery model:" ) );
     grid_sizer_3->Add( m_label11, 0, wxALIGN_CENTER_VERTICAL, 0 );
@@ -295,7 +298,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     };
     m_recovery = new wxChoice( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, 3, m_recovery_choices );
     m_recovery->SetSelection( 2 );
-    grid_sizer_3->Add( m_recovery, 0, 0, 0 );
+    grid_sizer_3->Add( m_recovery, 0, wxEXPAND, 0 );
     m_label12 = new wxStaticText( m_mainPanel2, wxID_ANY, _( "Compatibility level:" ) );
     grid_sizer_3->Add( m_label12, 0, 0, 0 );
     const wxString m_compatibility_choices[] = {
@@ -303,7 +306,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     };
     m_compatibility = new wxChoice( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, 1, m_compatibility_choices );
     m_compatibility->SetSelection( 0 );
-    grid_sizer_3->Add( m_compatibility, 0, 0, 0 );
+    grid_sizer_3->Add( m_compatibility, 0, wxEXPAND, 0 );
     m_label13 = new wxStaticText( m_mainPanel2, wxID_ANY, _( "Containment type::" ) );
     grid_sizer_3->Add( m_label13, 0, 0, 0 );
     const wxString m_containment_choices[] = {
@@ -312,7 +315,10 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     };
     m_containment = new wxChoice( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, 2, m_containment_choices );
     m_containment->SetSelection( 0 );
-    grid_sizer_3->Add( m_containment, 0, 0, 0 );
+    grid_sizer_3->Add( m_containment, 0, wxEXPAND, 0 );
+    sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
+    m_options = new wxPropertyGrid( m_mainPanel2 );
+    sizer_25->Add( m_options, 0, wxEXPAND, 0 );
     sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_27 = new wxBoxSizer( wxVERTICAL );
     sizer_25->Add( sizer_27, 0, wxEXPAND, 0 );

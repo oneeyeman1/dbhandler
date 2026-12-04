@@ -61,6 +61,7 @@ protected:
     wxChoice* m_compatibility;
     wxStaticText* m_label13;
     wxChoice* m_containment;
+    wxPropertyGrid *m_options;
     wxStaticText* m_label14;
     wxPropertyGridManager* m_properties;
     wxStaticText* m_option;
