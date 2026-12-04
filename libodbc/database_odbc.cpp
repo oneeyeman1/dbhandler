@@ -10183,9 +10183,9 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         {
             query1 = L"SELECT name, description FROM sys.fn_helpcollations()";
             query2 = L"SELECT lcid, name FROM sys.fulltext_languages ORDER BY lcid";
-//        query3 = L"SELECT lcid, langid, name FROM sys.syslanguages";
             query3 = L"SELECT lcid, name FROM sys.syslanguages";
             query4 = L"SELECT SUSER_SNAME();";
+            query5 = L"SELECT is_auto_close_on, is_auto_create_stats_on, is_auto_shrnk_on, is_auto_update_stats_on, is_auto_update_stats_async_on FROM sys.databases";
             static_cast<SQLServerCreateDBOptions &>( options ).m_collations.emplace_back( new SQLServerCharSet( std::make_tuple( L"Default", L"Default" ) ) );
             qry.reset( new SQLWCHAR[query1.length() + 2] );
             memset( qry.get(), '\0', query1.length() + 2 );
