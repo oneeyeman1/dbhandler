@@ -291,9 +291,9 @@ CreateDatabase::CreateDatabase(wxWindow *parent, const std::wstring &type, const
             sizer20->Add( 5, 5, 0, wxEXPAND, 0 );
             m_collations = new wxComboBox( this, wxID_ANY, "Default" );
             wxArrayString collations;
-            for( auto &collation : opts->m_collations )
+            for( auto collation : opts->m_collations )
             {
-                collations.Add( std::get<1>( *collation ) );
+                collations.Add( collation );
             }
             m_collations->AutoComplete( collations );
             sizer20->Add( m_collations, 0, wxEXPAND, 0 );

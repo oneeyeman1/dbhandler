@@ -10181,12 +10181,12 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         }
         if( !result )
         {
-            query1 = L"SELECT name, description FROM sys.fn_helpcollations()";
+            query1 = L"SELECT name FROM sys.fn_helpcollations()";
             query2 = L"SELECT lcid, name FROM sys.fulltext_languages ORDER BY lcid";
             query3 = L"SELECT lcid, name FROM sys.syslanguages";
             query4 = L"SELECT SUSER_SNAME();";
             query5 = L"SELECT is_auto_close_on, is_auto_create_stats_on, is_auto_shrnk_on, is_auto_update_stats_on, is_auto_update_stats_async_on FROM sys.databases";
-            static_cast<SQLServerCreateDBOptions &>( options ).m_collations.emplace_back( new SQLServerCharSet( std::make_tuple( L"Default", L"Default" ) ) );
+            static_cast<SQLServerCreateDBOptions &>( options ).m_collations.push_back( L"<default>" );
             qry.reset( new SQLWCHAR[query1.length() + 2] );
             memset( qry.get(), '\0', query1.length() + 2 );
             uc_to_str_cpy( qry.get(), query1 );
@@ -10208,21 +10208,11 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         }
         if( !result )
         {
-            ret = SQLBindCol( m_hstmt, 2, SQL_C_WCHAR, desc, 128, &ind[1] );
-            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
-            {
-                GetErrorMessage( errorMsg, STMT_ERROR );
-                result = 1;
-            }
-        }
-        if( !result )
-        {
             for( ret = SQLFetch( m_hstmt ); ( ret == SQL_SUCCESS || ret == SQL_SUCCESS_WITH_INFO ); ret = SQLFetch( m_hstmt) )
             {
-                std::wstring param1, param2;
+                std::wstring param1;
                 str_to_uc_cpy( param1, name );
-                str_to_uc_cpy( param2, desc );
-                static_cast<SQLServerCreateDBOptions &>( options ).m_collations.emplace_back( new SQLServerCharSet( std::make_tuple( param1, param2 ) ) );
+                static_cast<SQLServerCreateDBOptions &>( options ).m_collations.push_back( param1 );
             }
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {

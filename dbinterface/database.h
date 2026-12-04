@@ -47,8 +47,6 @@ enum FK_ONDELETE
 // Character Set, Default Collation, Description
 using CharSet = std::tuple<std::wstring, std::wstring, std::wstring>;
 
-using SQLServerCharSet = std::tuple<std::wstring, std::wstring>;
-
 using ValidatorSet = std::tuple<int, std::wstring, std::wstring, std::wstring>;
 
 using EditStyleSet = std::tuple<int, int, std::wstring, int, std::wstring>;
@@ -83,7 +81,7 @@ struct SQLServerCreateDBOptions : public CreateDBOptions
     std::wstring m_containment, m_collation, m_fullText, m_persistentlog, m_defaultDir, m_connectedUser;
     std::vector<FileSpec> m_fileSpecs, m_logs;
     std::vector<fileGroup> m_fileGroups;
-    std::vector<std::unique_ptr<SQLServerCharSet> > m_collations;
+    std::vector<std::wstring> m_collations;
     std::vector<std::tuple<int, std::wstring> > m_fullTextSearch, m_langs;
     bool m_ledger, m_trustworthy, m_dbchainib, n_nestedtriggera, m_noisewords;
     int m_twodigityear;
