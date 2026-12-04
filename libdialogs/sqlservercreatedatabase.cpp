@@ -29,7 +29,7 @@
 #include "sqlservernewfilegroup.h"
 #include "sqlservercreatedatabase.h"
 
-#ifdef __WXGTK__
+#if defined( __WXGTK__ ) || defined( __WXQT__ )
 #include "throbber_gif.h"
 #include "throbber_2x_gif.h"
 #endif

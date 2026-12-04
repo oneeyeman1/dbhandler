@@ -27,6 +27,8 @@ libhelpers_a_SOURCES =  \
 	gridcellfilepickereditor.cpp \
 	gridcellfilepickereditor.h \
 	gridcellfilepickerrenderer.cpp \
+	gridcellfilepickerrenderer.h \
+	gridcellfilepickerrenderer.cpp \
 	gridcellfilepickerrenderer.h
 
 libhelpers_a_CXXFLAGS = -DwxUSE_MASKED_EDIT -fPIC \

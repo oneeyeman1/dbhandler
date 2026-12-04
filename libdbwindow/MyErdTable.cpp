@@ -27,7 +27,7 @@
 #include "res/gui/key-p.xpm"
 #include "res/gui/key-f.xpm"
 
-#ifdef __WXGTK__
+#if defined( __WXGTK__ ) || defined( __WXQT__ )
 #include "pk.h"
 #include "fk.h"
 #endif
