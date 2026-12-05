@@ -246,6 +246,17 @@ CreateDatabase::CreateDatabase(wxWindow *parent, const std::wstring &type, const
     else
     {
         m_name = new wxTextCtrl( this, wxID_ANY );
+        if( type == L"MySQL" || subtype == L"MySQL" )
+        {
+            if( ( m_versionMajor == 8 && m_versionMinor < 18 ) || m_versionMajor <= 7 )
+                m_name->SetMaxLength( 63 );
+            else if( ( m_versionMajor == 8 && m_versionMinor >= 18 ) || m_versionMajor > 8 )
+                m_name->SetMaxLength( 64 );
+        }
+        if( type == L"PostgreSQL" || subtype == L"PostgreSQL" )
+        {
+            m_name->Bind( wxEVT_TEXT, &CreateDatabase::OnLimitCreateDBForPG, this );
+        }
         sizer1->Add( m_name, 0, wxEXPAND, 0 );
     }
     second->Add( sizer1, 0, wxEXPAND, 0 );
@@ -800,5 +811,17 @@ void CreateDatabase::OnCollationUpdateUI(wxUpdateUIEvent &event)
         event.Enable( false );
     else
         event.Enable( true );
+}
+
+void CreateDatabase::OnLimitCreateDBForPG(wxCommandEvent &event)
+{
+    auto text = m_name->GetValue();
+    auto len = text.utf8_str().length();
+    if( len > 63 )
+    {
+        m_name->SetValue( m_oldValue );
+    }
+    else
+        m_oldValue = text;
 }
 

@@ -46,6 +46,7 @@ protected:
     void OnMemoryData(wxCommandEvent &evemt);
     void OnCollapsblePaneChanged(wxCollapsiblePaneEvent &event);
     void OnCollationUpdateUI(wxUpdateUIEvent &event);
+    void OnLimitCreateDBForPG(wxCommandEvent &event);
 private:
     std::unique_ptr<CreateDBOptions> m_opts;
     wxStaticText *m_label1 = nullptr, *m_label2 = nullptr, *m_label3 = nullptr, *m_label4 = nullptr, *m_label5 = nullptr, *m_label6 = nullptr, *m_label7 = nullptr, *m_label8 = nullptr, *m_label9 = nullptr, *m_label10 = nullptr, *m_label11 = nullptr, *m_label12 = nullptr;
@@ -97,6 +98,7 @@ private:
     wxCheckBox *m_log = nullptr;
     ScrollPanel *m_panel1 = nullptr, *m_panel2 = nullptr, *m_panel3 = nullptr;
 //    wxScrolledWindow *m_canvas1 = nullptr, *m_canvas2 = nullptr, *m_canvas3 = nullptr;
+    wxString m_oldValue;
 };
 
 #endif /* defined(__libdialogs__createdatabase__) */
