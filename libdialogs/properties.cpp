@@ -293,7 +293,9 @@ bool PropertiesDialog::ApplyProperties()
             prop.m_heading.m_headingAlignment = m_page7->GetHeaderAlignmentCtrl()->GetSelection();
             prop.m_display.m_format = m_page8->GetFormatCtrl()->GetStringSelection();
             prop.m_display.m_justify = m_page8->GetJustifyControl()->GetSelection();
-            prop.m_display.m_stringCase = m_page8->GetCaseCtrl()->GetSelection();
+            auto win1 = m_page8->GetCaseCtrl();
+            if( win1 )
+                prop.m_display.m_stringCase = win1->GetSelection();
             auto temp = m_page8->GetHeightCtrl()->GetValue();
             double converted;
             temp.ToDouble( &converted );
@@ -301,7 +303,9 @@ bool PropertiesDialog::ApplyProperties()
             temp = m_page8->GetWidthCtrl()->GetValue();
             temp.ToDouble( &converted );
             prop.m_display.m_width = converted;
-            prop.m_display.m_picture = m_page8->GetPiictureCtrl()->GetValue();
+            auto win2 = m_page8->GetPiictureCtrl();
+            if( win2 )
+                prop.m_display.m_picture = win2->GetValue();
             prop.m_validations.m_validator = m_page18->GetValidationCtrl()->GetStringSelection();
             prop.m_validations.m_initial = m_page18->GetInitialCtrl()->GetStringSelection();
             auto item = m_page17->GetStylesCtrl()->GetNextItem( -1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED );
