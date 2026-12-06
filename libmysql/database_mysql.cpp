@@ -545,6 +545,7 @@ int MySQLDatabase::Disconnect(std::vector<std::wstring> &UNUSED(errorMsg))
 int MySQLDatabase::GetTableListFromDb(std::vector<std::wstring> &errorMsg)
 {
     short osid = 0;
+    MYSQL_STMT *stmt1, *stmt2;
     int res, result = 0, count = 0;
     std::wstring errorMessage;
     std::wstring query1 = L"SELECT t.table_catalog, t.table_schema, t.table_name, \"\" AS owner, CASE WHEN t.engine = 'InnoDB' THEN (SELECT st.table_id FROM information_schema.INNODB_TABLES st WHERE CONCAT(t.table_schema,'/', t.table_name) = st.name) ELSE (SELECT 0) END AS id FROM information_schema.tables t;";
@@ -716,24 +717,6 @@ int MySQLDatabase::GetTableListFromDb(std::vector<std::wstring> &errorMsg)
             }
             if( !result )
             {
-                if( mysql_query( m_db, "COMMIT" ) )
-                {
-                    std::wstring err = m_pimpl->m_myconv.from_bytes( mysql_stmt_error( stmt ) );
-                    errorMsg.push_back( err );
-                    result = 1;
-                }
-            }
-            else
-            {
-                if( mysql_query( m_db, "ROLLBACK" ) )
-                {
-                    std::wstring err = m_pimpl->m_myconv.from_bytes( mysql_stmt_error( stmt ) );
-                    errorMsg.push_back( err );
-                    result = 1;
-                }
-            }
-            if( !result )
-            {
                 if( mysql_stmt_close( stmt ) )
                 {
                     std::wstring err = m_pimpl->m_myconv.from_bytes( mysql_error( m_db ) );
@@ -743,6 +726,25 @@ int MySQLDatabase::GetTableListFromDb(std::vector<std::wstring> &errorMsg)
             }
         }
     }
+    if( !result )
+    {
+        if( mysql_query( m_db, "COMMIT" ) )
+        {
+            std::wstring err = m_pimpl->m_myconv.from_bytes( mysql_error( m_db ) );
+            errorMsg.push_back( err );
+            result = 1;
+        }
+    }
+    else
+    {
+        if( mysql_query( m_db, "ROLLBACK" ) )
+        {
+            std::wstring err = m_pimpl->m_myconv.from_bytes( mysql_error( m_db ) );
+            errorMsg.push_back( err );
+            result = 1;
+        }
+    }
+    mysql_free_result( results );
     return result;
 }
 
