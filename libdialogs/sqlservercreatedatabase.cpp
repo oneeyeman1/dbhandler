@@ -322,11 +322,25 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     grid_sizer_3->Add( m_recovery, 0, wxEXPAND, 0 );
     m_label12 = new wxStaticText( m_mainPanel2, wxID_ANY, _( "Compatibility level:" ) );
     grid_sizer_3->Add( m_label12, 0, 0, 0 );
-    const wxString m_compatibility_choices[] = {
-        ("choice 1"),
-    };
-    m_compatibility = new wxChoice( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, 1, m_compatibility_choices );
-    m_compatibility->SetSelection( 0 );
+    m_compatibility = new wxChoice( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, nullptr );
+    m_compatibility->Append( "SQL Server 2005" );
+    if( db->GetTableVector().m_versionMajor >= 10 )
+        m_compatibility->Append( "SQL Server 2008" );
+    if( db->GetTableVector().m_versionMajor >= 11 )
+        m_compatibility->Append( "SQL Server 2012" );
+    if( db->GetTableVector().m_versionMajor >= 12 )
+        m_compatibility->Append( "SQL Server 2014" );
+    if( db->GetTableVector().m_versionMajor >= 13 )
+        m_compatibility->Append( "SQL Server 2016" );
+    if( db->GetTableVector().m_versionMajor >= 14 )
+        m_compatibility->Append( "SQL Server 2017" );
+    if( db->GetTableVector().m_versionMajor >= 15 )
+        m_compatibility->Append( "SQL Server 2019" );
+    if( db->GetTableVector().m_versionMajor >= 16 )
+        m_compatibility->Append( "SQL Server 2022" );
+    if( db->GetTableVector().m_versionMajor >= 17 )
+        m_compatibility->Append( "SQL Server 2025" );
+    m_compatibility->SetSelection( m_compatibility->GetCount() - 1 );
     grid_sizer_3->Add( m_compatibility, 0, wxEXPAND, 0 );
     m_label13 = new wxStaticText( m_mainPanel2, wxID_ANY, _( "Containment type::" ) );
     grid_sizer_3->Add( m_label13, 0, 0, 0 );
@@ -342,6 +356,9 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     sizer_25->Add( m_label14, 0, 0, 0 );
     sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
     m_options = new wxPropertyGrid( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxPG_SPLITTER_AUTO_CENTER | wxPG_DEFAULT_STYLE );
+    m_options->Bind( wxEVT_PG_SELECTED, &SQLServerNewDB::OnOptionPropertyChange, this );
+    m_options->Bind( wxEVT_PG_ITEM_COLLAPSED, &SQLServerNewDB::OnOptionPropertyChange, this );
+    m_options->Bind( wxEVT_PG_ITEM_EXPANDED, &SQLServerNewDB::OnOptionPropertyChange, this );
     m_options->Append( new wxPropertyCategory( _( "Automatic" ) ) );
     m_options->Append( new wxBoolProperty( _( "Auto Close" ) ) );
     m_options->Append( new wxBoolProperty( _( "Auto Create Statistics" ) ) );
@@ -353,6 +370,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
 //    property1->ChangeFlag( wxPGFlags::ReadOnly, true );
     property1->ChangeFlag( wxPGFlags::Disabled, true );
     m_options->Append( property1 );
+    m_options->LimitPropertyEditing( property1, true );;
     auto property2 = new wxEnumProperty( _( "Default Langauage" ) );
 //    property2->ChangeFlag( wxPGFlags::ReadOnly, true );
     property2->ChangeFlag( wxPGFlags::Disabled, true );
@@ -371,14 +389,6 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_options->Append( property5 );
     sizer_25->Add( m_options, 1, wxEXPAND, 0 );
     sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
-    auto sizer_27 = new wxBoxSizer( wxVERTICAL );
-    sizer_25->Add( sizer_27, 0, wxEXPAND, 0 );
-    sizer_27->Add( 5, 5, 0, 0, 0 );
-    sizer_27->Add( 0, 0, 0, 0, 0 );
-    sizer_25->Add( 5, 5, 0, 0, 0 );
-    m_properties = new wxPropertyGridManager( m_mainPanel2, wxID_ANY );
-    sizer_25->Add( m_properties, 1, wxEXPAND, 0 );
-    sizer_25->Add( 5, 5, 0, 0, 0 );
     auto sizer_26 = new wxStaticBoxSizer( new wxStaticBox( m_mainPanel2, wxID_ANY, wxEmptyString ), wxHORIZONTAL );
     sizer_25->Add( sizer_26, 1, wxEXPAND, 0 );
     m_option = new wxStaticText( sizer_26->GetStaticBox(), wxID_ANY, wxEmptyString );
@@ -599,8 +609,13 @@ void SQLServerNewDB::SOnFilesEditorCreated(wxGridEditorCreatedEvent &event)
         }
     }
 }
-void SQLServerNewDB::OnBrowseOnwer(wxCommandEvent &event)
+void SQLServerNewDB::OnBrowseOnwer(wxCommandEvent &WXUNUSED(event))
 {
     SelectDBOwner dlg( nullptr, wxID_ANY, "" );
     dlg.ShowModal();
+}
+
+void SQLServerNewDB::OnOptionPropertyChange(wxPropertyGridEvent &event)
+{
+    m_option->SetLabel( event.GetProperty()->GetName() );
 }

@@ -87,6 +87,7 @@ protected:
     void OnCellChanged(wxGridEvent &event);
     void SOnFilesEditorCreated(wxGridEditorCreatedEvent &event);
     void OnBrowseOnwer(wxCommandEvent &event);
+    void OnOptionPropertyChange(wxPropertyGridEvent &event);
 }; // wxGlade: end class
 
 
