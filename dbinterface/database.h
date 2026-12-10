@@ -102,7 +102,7 @@ struct PostgresCreateDBOptions : public CreateDBOptions
     std::wstring m_role, m_template, m_encoding, m_collation, m_ctype, m_tablespace;
     std::vector<std::wstring> m_roles, m_templates, m_encodings, m_tablespaces;
     std::vector<std::tuple<std::wstring, std::wstring> > m_collations, m_ctypes;
-    int m_connlimit;
+    int m_connlimit = -1;
     bool m_allowConn = true, m_isTemplate = false;
     virtual ~PostgresCreateDBOptions() { }
 };
@@ -149,7 +149,7 @@ public:
 
 struct SQLServerPKOptions : public PKOptions
 {
-    SQLServerPKOptions(const std::wstring name, bool isClustered, bool padIndex, int fill, bool ignoreDup, bool noRecomp, bool incr, bool rowLocks, bool pageLocks, bool sequential, int delay, const std::wstring &desc, int partition, bool xml) : m_isClustered( isClustered ), m_pad( padIndex ), m_fill( fill ), m_ignoreDup( ignoreDup ), m_norecomp( noRecomp ), m_incremental( incr ), m_rowLocks( rowLocks ), m_pageLocks( pageLocks ), m_sequential( sequential ), m_delay( delay ), m_desc( desc ), m_partitionRegular( partition ), m_xml( xml ) { m_name = name; }
+    SQLServerPKOptions(const std::wstring name, bool isClustered, bool padIndex, int fill, bool ignoreDup, bool noRecomp, bool incr, bool rowLocks, bool pageLocks, bool sequential, int delay, const std::wstring &desc, int partition, bool xml) : m_isClustered( isClustered ), m_pad( padIndex ), m_ignoreDup( ignoreDup ), m_norecomp( noRecomp ), m_incremental( incr ), m_rowLocks( rowLocks ), m_pageLocks( pageLocks ), m_sequential( sequential ), m_xml( xml ), m_fill( fill ), m_delay( delay ), m_partitionRegular( partition ), m_desc( desc ) { m_name = name; }
     virtual ~SQLServerPKOptions() {}
     bool m_isClustered, m_pad, m_ignoreDup, m_norecomp, m_incremental, m_rowLocks, m_pageLocks, m_sequential, m_xml;
     int m_fill, m_delay, m_partitionRegular, m_partitionXML;

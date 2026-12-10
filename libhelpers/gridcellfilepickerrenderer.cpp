@@ -8,7 +8,7 @@ void GridCellFilePickerRenderer::Draw(wxGrid& grid, wxGridCellAttr& attr, wxDC& 
 {
     wxGridCellRenderer::Draw( grid, attr, dc, rect, row, col, isSelected );
     int btnWidth;
-#ifdef __WXGTK__
+#if defined( __WXGTK__ ) || defined( __WXQT__ )
     btnWidth = 28;
 #elif __WXMSW__
     btnWidth = 24;

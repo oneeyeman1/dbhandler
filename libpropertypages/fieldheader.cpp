@@ -90,10 +90,6 @@ void FieldHeader::do_layout()
 
 void FieldHeader::set_properties()
 {
-    if( ( m_layout == wxLayout_LeftToRight || m_layout == wxLayout_Default ) && m_labelAlignment == 1 )
-        m_labelAlignment = 0;
-    m_labelPos->SetSelection( m_labelAlignment );
-    m_headingPos->SetSelection( m_headingAlignment );
     m_label4->Hide();
 }
 
