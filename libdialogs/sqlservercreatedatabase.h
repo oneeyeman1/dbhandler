@@ -26,6 +26,7 @@ public:
     SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& title, Database *db, std::unique_ptr<CreateDBOptions> &options);
 private:
     std::map<wxString, std::tuple<bool, bool> > m_filegroups;
+    SQLServerCreateDBOptions *m_fullOptions;
 protected:
     // begin wxGlade: SQLServerNewDB::attributes
     wxPanel* m_panel;

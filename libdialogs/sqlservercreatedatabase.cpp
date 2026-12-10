@@ -42,6 +42,7 @@
 SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& title, Database *db, std::unique_ptr<CreateDBOptions> &options):
     wxDialog(parent, id, title)
 {
+    m_fullOptions = static_cast<SQLServerCreateDBOptions *>( options.get() );
     // begin wxGlade: SQLServerNewDB::SQLServerNewDB
     SetTitle( _( "New Database" ) );
     auto sizer_1 = new wxBoxSizer( wxHORIZONTAL );
@@ -191,7 +192,6 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files = new wxGrid( m_mainPanel1, wxID_ANY );
     m_files->Bind( wxEVT_GRID_CELL_LEFT_CLICK, &SQLServerNewDB::OnCellLeftClick, this );
     m_files->CreateGrid( 2, 7 );
-    m_files->SetInitialSize( wxSize( -1, 17 * m_files->GetDefaultRowSize() ) );
     m_files->HideRowLabels();
     m_files->EnableDragRowSize( false );
     m_files->SetColLabelValue( 0, _( "Logical Name" ) );
@@ -201,6 +201,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->SetColLabelValue( 4, _( "Autogrowth / Maxsize" ) );
     m_files->SetColLabelValue( 5, _( "Path" ) );
     m_files->SetColLabelValue( 6, _( "File Name" ) );
+
     const wxString choices1[] =
     {
         "Rows Data",
@@ -214,12 +215,13 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->DisableCellEditControl();
     m_files->SetCellValue( 0, 1, "Rows Data" );
     m_files->SetReadOnly( 0, 1 );
+
     const wxString choices2[] =
     {
         "PRIMARY",
         "<new filegroup>"
     };
-    auto editor2 = new wxGridCellChoiceEditor( 2, choices1 );
+    auto editor2 = new wxGridCellChoiceEditor( 2, choices2 );
     m_files->SetCellEditor( 0, 2, editor2 );
     m_files->GoToCell( 0, 2 );
     m_files->EnableCellEditControl();
@@ -227,34 +229,53 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_files->DisableCellEditControl();
     m_files->SetCellValue( 0, 2, "PRIMARY" );
     m_files->SetReadOnly( 0, 2 );
+
     m_files->SetCellEditor( 0, 3, new wxGridCellNumberEditor( 3, 16000000 ) );
     m_files->SetCellValue( 0, 3, "3" );
+
     m_files->SetCellValue( 0, 4, _( "By 1 MB / Unlimited" ) );
     m_files->SetReadOnly( 0, 4 );
     m_files->SetCellRenderer( 0, 4, new GridCellFilePickerRenderer );
-    m_files->SetCellRenderer( 1, 4, new GridCellFilePickerRenderer );
-    m_files->SetCellEditor( 0, 5, new GridCellFilePickerEditor );
+
+    auto editor3 = new GridCellFilePickerEditor;
+    m_files->SetCellEditor( 0, 5, editor3 );
     m_files->SetCellRenderer( 0, 5, new GridCellFilePickerRenderer );
+    m_files->SetCellValue( 0,  5, m_fullOptions->m_defaultDir );
+    m_files->GoToCell( 0, 5 );
+    m_files->EnableCellEditControl();
+    auto sizeCol3 = editor3->GetWindow()->GetSize();
+
     m_files->SetCellValue( 1, 0, "_log" );
     m_files->SetCellValue( 1, 1, "Log" );
-    m_files->SetReadOnly( 1, 1 );;
+    m_files->SetReadOnly( 1, 1 );
     m_files->SetCellValue( 1, 2, _( "Not Applicable" ) );
     m_files->SetReadOnly( 1, 2 );;
+
     m_files->SetCellEditor( 1, 3, new wxGridCellNumberEditor( 3, 16000000 ) );
     m_files->SetCellValue( 1, 3, "4" );
-    m_files->SetCellValue( 1, 4, _( "By 10% / Unlimited" ) );
-    m_files->SetReadOnly( 1, 4 );
+
     m_files->SetCellRenderer( 1, 4, new GridCellFilePickerRenderer );
+    m_files->SetCellValue( 1, 4, _( "By 10 percent / Unlimited" ) );
+    m_files->SetReadOnly( 1, 4 );
+
+    m_files->SetCellEditor( 1, 5, new GridCellFilePickerEditor );
+    m_files->SetCellRenderer( 1, 5, new GridCellFilePickerRenderer );
+    m_files->SetCellValue( 1,  5, static_cast<SQLServerCreateDBOptions *>( options.get() )->m_defaultDir );
+
     m_files->SetColSize( 0, -1 );
     m_files->SetColSize( 1, sizeCol11.GetWidth() );
     m_files->SetColSize( 2, sizeCol2.GetWidth() );
     m_files->SetColSize( 3, -1 );
     m_files->SetColSize( 4, -1 );
-    m_files->SetColSize( 5, -1 );
-    m_files->SetColSize( 6, -1 );
+    m_files->SetColSize( 5, sizeCol3.GetWidth() * 2 );
+    m_files->SetColSize( 6, sizeCol3.GetWidth() * 2 );
+
     m_files->SetCellEditor( 0, 1, new wxGridCellTextEditor );
     m_files->SetCellEditor( 0, 2, new wxGridCellTextEditor );
+
+    m_files->SetInitialSize( wxSize( m_files->GetColSize( 0 ) + m_files->GetColSize( 1 ) + m_files->GetColSize( 2 ) + m_files->GetColSize( 3 ) + m_files->GetColSize( 4 ), 17 * m_files->GetDefaultRowSize() ) );
     m_files->Bind( wxEVT_GRID_CELL_CHANGED, &SQLServerNewDB::OnCellChanged, this );
+    m_files->GoToCell( 0, 0 );
     sizer_21->Add( m_files, 1, wxEXPAND, 0 );
     sizer_19->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_22 = new wxBoxSizer( wxHORIZONTAL );
@@ -317,13 +338,41 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_containment->SetSelection( 0 );
     grid_sizer_3->Add( m_containment, 0, wxEXPAND, 0 );
     sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
-    m_options = new wxPropertyGrid( m_mainPanel2 );
-    sizer_25->Add( m_options, 0, wxEXPAND, 0 );
+    m_label14 = new wxStaticText( m_mainPanel2, wxID_ANY, _( "Other options:" ) );
+    sizer_25->Add( m_label14, 0, 0, 0 );
+    sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
+    m_options = new wxPropertyGrid( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxPG_SPLITTER_AUTO_CENTER | wxPG_DEFAULT_STYLE );
+    m_options->Append( new wxPropertyCategory( _( "Automatic" ) ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Close" ) ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Create Statistics" ) ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Shrink" ) ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics" ) ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics Asynchronously" ) ) );
+    m_options->Append( new wxPropertyCategory( _( "Containment" ) ) );
+    auto property1 = new wxIntProperty( _( "Default Fulltext Langyage LCID" ) );
+//    property1->ChangeFlag( wxPGFlags::ReadOnly, true );
+    property1->ChangeFlag( wxPGFlags::Disabled, true );
+    m_options->Append( property1 );
+    auto property2 = new wxEnumProperty( _( "Default Langauage" ) );
+//    property2->ChangeFlag( wxPGFlags::ReadOnly, true );
+    property2->ChangeFlag( wxPGFlags::Disabled, true );
+    m_options->Append( property2 );
+    auto property3 = new wxEnumProperty( _( "Nested Triggers Enabled" ) );
+//    property3->ChangeFlag( wxPGFlags::ReadOnly, true );
+    property3->ChangeFlag( wxPGFlags::Disabled, true );
+    m_options->Append( property3 );
+    auto property4 = new wxEnumProperty( _( "Transform Noise Words" ) );
+//    property4->ChangeFlag( wxPGFlags::ReadOnly, true );
+    property4->ChangeFlag( wxPGFlags::Disabled, true );
+    m_options->Append( property4 );
+    auto property5 = new wxEnumProperty( _( "Two Digit Year Cutoff" ) );
+//    property5->ChangeFlag( wxPGFlags::ReadOnly, true );
+    property5->ChangeFlag( wxPGFlags::Disabled, true );
+    m_options->Append( property5 );
+    sizer_25->Add( m_options, 1, wxEXPAND, 0 );
     sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_27 = new wxBoxSizer( wxVERTICAL );
     sizer_25->Add( sizer_27, 0, wxEXPAND, 0 );
-    m_label14 = new wxStaticText( m_mainPanel2, wxID_ANY, _( "Other options:" ) );
-    sizer_27->Add( m_label14, 0, 0, 0 );
     sizer_27->Add( 5, 5, 0, 0, 0 );
     sizer_27->Add( 0, 0, 0, 0, 0 );
     sizer_25->Add( 5, 5, 0, 0, 0 );
@@ -434,7 +483,10 @@ void SQLServerNewDB::OnPane(wxCommandEvent &WXUNUSED(event))  // wxGlade: SQLSer
         m_mainPanel3->Show();
         break;
     }
-    Layout();
+    CallAfter( [this]()
+    {
+        this->Layout();
+    } );
 }
 
 
@@ -481,9 +533,11 @@ void SQLServerNewDB::OnAddFiles(wxCommandEvent &WXUNUSED(event))
     m_files->SetCellValue( count - 1, 2, "PRIMARY" );
     m_files->SetCellEditor( count - 1, 3, new wxGridCellNumberEditor( 3, 16000000 ) );
     m_files->SetCellValue( count - 1, 3, "3" );
-    m_files->SetCellValue( 1, 4, _( "By 10% / Unlimited" ) );
-    m_files->SetReadOnly( 1, 4 );
-    m_files->SetCellRenderer( 1, 4, new GridCellFilePickerRenderer );
+    m_files->SetCellValue( count - 1, 4, _( "By 10% / Unlimited" ) );
+    m_files->SetReadOnly( count - 1, 4 );
+    m_files->SetCellRenderer( count - 1, 4, new GridCellFilePickerRenderer );
+    m_files->SetCellRenderer( count - 1, 5, new GridCellFilePickerRenderer );
+    m_files->SetCellValue( count - 1,  5, m_fullOptions->m_defaultDir );
 }
 
 void SQLServerNewDB::OnRemoveFileUpdateUI(wxUpdateUIEvent &event)
