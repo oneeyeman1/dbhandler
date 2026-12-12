@@ -78,6 +78,11 @@ struct SQLServerCreateDBOptions : public CreateDBOptions
         std::wstring fgName, contaons;
         std::vector<FileSpec> specs;
     };
+    struct options
+    {
+        bool isAutoClose, isAutoCreateStat, isAutoShrink, isAutoUpdateStat, isAutoUpdateStatAsnc;
+        int defaultFulltextLCID, defaultLanguage, nestedTriggers, transformNoise, twoDigitYear;
+    } m_options;
     std::wstring m_containment, m_collation, m_fullText, m_persistentlog, m_defaultDir, m_connectedUser;
     std::vector<FileSpec> m_fileSpecs, m_logs;
     std::vector<fileGroup> m_fileGroups;

@@ -72,6 +72,7 @@ public:
     virtual int GetFieldStyles(std::map<std::wstring, std::vector<std::shared_ptr<EditStyleSet> > > &m_styles, std::vector<std::wstring> &errors) override;
     virtual int GetValidatorStyle(std::vector<std::shared_ptr<ValidatorSet> > &validators, std::vector<std::wstring> &errorMsg) override;
     int SQLServerGetDefaultDataPath(std::wstring &defPath, std::vector<std::wstring> &errorMsg);
+    int GetCreateDBParams(std::vector<std::wstring> errors);
 protected:
     struct ODBCImpl;
     ODBCImpl *odbc_pimpl;

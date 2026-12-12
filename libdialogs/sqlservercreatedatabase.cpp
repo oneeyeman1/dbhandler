@@ -359,17 +359,23 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_options->Bind( wxEVT_PG_SELECTED, &SQLServerNewDB::OnOptionPropertyChange, this );
     m_options->Bind( wxEVT_PG_ITEM_COLLAPSED, &SQLServerNewDB::OnOptionPropertyChange, this );
     m_options->Bind( wxEVT_PG_ITEM_EXPANDED, &SQLServerNewDB::OnOptionPropertyChange, this );
+
     m_options->Append( new wxPropertyCategory( _( "Automatic" ) ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Close" ) ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Create Statistics" ) ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Shrink" ) ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics" ) ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics Asynchronously" ) ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Close" ), _( "Auto Close" ), dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoClose ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Create Statistics" ), _( "Auto Create Statistics" ), dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoCreateStat ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Shrink" ), _( "Auto Shrink" ), dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoShrink ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics" ), _( "Auto Update Statistics" ), dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoUpdateStat ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics Asynchronously" ), _( "Auto Update Statistics Asynchronously" ), dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoUpdateStatAsnc ) );
+
     m_options->Append( new wxPropertyCategory( _( "Containment" ) ) );
     auto property1 = new wxIntProperty( _( "Default Fulltext Langyage LCID" ) );
-//    property1->ChangeFlag( wxPGFlags::ReadOnly, true );
-    property1->ChangeFlag( wxPGFlags::Disabled, true );
+    m_options->SetPropertyReadOnly( property1 );
+    wxPGCell cell;
+    cell.SetText( property1->GetLabel() );
+    cell.SetFgCol( m_options->GetCellDisabledTextColour() );
+    property1->SetCell( 0, cell );
     m_options->Append( property1 );
+
     m_options->LimitPropertyEditing( property1, true );;
     auto property2 = new wxEnumProperty( _( "Default Langauage" ) );
 //    property2->ChangeFlag( wxPGFlags::ReadOnly, true );
@@ -392,6 +398,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     auto sizer_26 = new wxStaticBoxSizer( new wxStaticBox( m_mainPanel2, wxID_ANY, wxEmptyString ), wxHORIZONTAL );
     sizer_25->Add( sizer_26, 1, wxEXPAND, 0 );
     m_option = new wxStaticText( sizer_26->GetStaticBox(), wxID_ANY, wxEmptyString );
+    m_option->SetFont( m_option->GetFont().Bold() );
     sizer_26->Add( m_option, 0, 0, 0 );
     sizer_24->Add( 5, 5, 0, wxEXPAND, 0 );
     sizer_23->Add( 5, 5, 0, wxEXPAND, 0 );
