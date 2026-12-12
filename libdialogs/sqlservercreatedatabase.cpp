@@ -306,7 +306,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_label10 = new wxStaticText( m_mainPanel2, wxID_ANY, _( "Collation:" ) );
     grid_sizer_3->Add( m_label10, 0, wxALIGN_CENTER_VERTICAL, 0 );
     m_collation = new wxChoice( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, nullptr );
-    auto collations = dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_collations;
+    auto collations = static_cast<SQLServerCreateDBOptions *>( options.get() )->m_collations;
     m_collation->Set( collations );
     m_collation->SetSelection( 0 );
     grid_sizer_3->Add( m_collation, 0, 0, 0 );
@@ -361,38 +361,48 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_options->Bind( wxEVT_PG_ITEM_EXPANDED, &SQLServerNewDB::OnOptionPropertyChange, this );
 
     m_options->Append( new wxPropertyCategory( _( "Automatic" ) ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Close" ), _( "Auto Close" ), dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoClose ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Create Statistics" ), _( "Auto Create Statistics" ), dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoCreateStat ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Shrink" ), _( "Auto Shrink" ), dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoShrink ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics" ), _( "Auto Update Statistics" ), dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoUpdateStat ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics Asynchronously" ), _( "Auto Update Statistics Asynchronously" ), dynamic_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoUpdateStatAsnc ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Close" ), _( "Auto Close" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoClose ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Create Statistics" ), _( "Auto Create Statistics" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoCreateStat ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Shrink" ), _( "Auto Shrink" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoShrink ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics" ), _( "Auto Update Statistics" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoUpdateStat ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics Asynchronously" ), _( "Auto Update Statistics Asynchronously" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoUpdateStatAsnc ) );
 
     m_options->Append( new wxPropertyCategory( _( "Containment" ) ) );
-    auto property1 = new wxIntProperty( _( "Default Fulltext Langyage LCID" ) );
+    auto property1 = m_options->Append( new wxIntProperty( _( "Default Fulltext Langyage LCID" ) ) );
     m_options->SetPropertyReadOnly( property1 );
-    wxPGCell cell;
-    cell.SetText( property1->GetLabel() );
-    cell.SetFgCol( m_options->GetCellDisabledTextColour() );
-    property1->SetCell( 0, cell );
-    m_options->Append( property1 );
+    wxPGCell cell1;
+    cell1.SetText( property1->GetLabel() );
+    cell1.SetFgCol( m_options->GetCellDisabledTextColour() );
+    property1->SetCell( 0, cell1 );
 
-    m_options->LimitPropertyEditing( property1, true );;
-    auto property2 = new wxEnumProperty( _( "Default Langauage" ) );
-//    property2->ChangeFlag( wxPGFlags::ReadOnly, true );
-    property2->ChangeFlag( wxPGFlags::Disabled, true );
-    m_options->Append( property2 );
-    auto property3 = new wxEnumProperty( _( "Nested Triggers Enabled" ) );
-//    property3->ChangeFlag( wxPGFlags::ReadOnly, true );
-    property3->ChangeFlag( wxPGFlags::Disabled, true );
-    m_options->Append( property3 );
-    auto property4 = new wxEnumProperty( _( "Transform Noise Words" ) );
-//    property4->ChangeFlag( wxPGFlags::ReadOnly, true );
-    property4->ChangeFlag( wxPGFlags::Disabled, true );
-    m_options->Append( property4 );
-    auto property5 = new wxEnumProperty( _( "Two Digit Year Cutoff" ) );
-//    property5->ChangeFlag( wxPGFlags::ReadOnly, true );
-    property5->ChangeFlag( wxPGFlags::Disabled, true );
-    m_options->Append( property5 );
+    auto property2 = m_options->Append( new wxEnumProperty( _( "Default Langauage" ) ) );
+    m_options->SetPropertyReadOnly( property2 );
+    wxPGCell cell2;
+    cell2.SetText( property2->GetLabel() );
+    cell2.SetFgCol( m_options->GetCellDisabledTextColour() );
+    property2->SetCell( 0, cell2 );
+
+    auto property3 = m_options->Append( new wxEnumProperty( _( "Nested Triggers Enabled" ) ) );
+    m_options->SetPropertyReadOnly( property3 );
+    wxPGCell cell3;
+    cell3.SetText( property3->GetLabel() );
+    cell3.SetFgCol( m_options->GetCellDisabledTextColour() );
+    property3->SetCell( 0, cell3 );
+
+    auto property4 = m_options->Append( new wxEnumProperty( _( "Transform Noise Words" ) ) );
+    m_options->SetPropertyReadOnly( property4 );
+    wxPGCell cell4;
+    cell4.SetText( property4->GetLabel() );
+    cell4.SetFgCol( m_options->GetCellDisabledTextColour() );
+    property4->SetCell( 0, cell4 );
+
+    auto property5 = m_options->Append( new wxEnumProperty( _( "Two Digit Year Cutoff" ) ) );
+    m_options->SetPropertyReadOnly( property5 );
+    wxPGCell cell5;
+    cell5.SetText( property5->GetLabel() );
+    cell5.SetFgCol( m_options->GetCellDisabledTextColour() );
+    property5->SetCell( 0, cell5 );
+
     sizer_25->Add( m_options, 1, wxEXPAND, 0 );
     sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_26 = new wxStaticBoxSizer( new wxStaticBox( m_mainPanel2, wxID_ANY, wxEmptyString ), wxHORIZONTAL );
@@ -500,10 +510,8 @@ void SQLServerNewDB::OnPane(wxCommandEvent &WXUNUSED(event))  // wxGlade: SQLSer
         m_mainPanel3->Show();
         break;
     }
-    CallAfter( [this]()
-    {
-        this->Layout();
-    } );
+    Layout();
+    SendSizeEvent();
 }
 
 
