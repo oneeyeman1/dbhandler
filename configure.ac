@@ -15,23 +15,39 @@ AC_PROG_CC
 
 PKG_PROG_PKG_CONFIG
 
+AC_PROG_AWK
+AC_PROG_GREP
+
 AC_CONFIG_MACRO_DIRS([m4])
 
-AC_CHECK_PROG(ODBC,odbc_config,yes)
-if test x"${ODBC}" == x"yes" ; then
-	ODBC_CFLAGS=`odbc_config --cflags`
-	ODBC_LIBS="`odbc_config --libs` -lodbcinst"
-	AC_MSG_NOTICE(ODBC_CONFIG Variable is $ODBC_CFLAGS)
-	AC_MSG_NOTICE(ODBC_CONFIG Variable is $ODBC_LIBS)
-else
+#AC_CHECK_PROG(ODBC,odbc_config,yes)
+#if test x"${ODBC}" == x"yes" ; then
+#	ODBC_CFLAGS=`odbc_config --cflags`
+#	ODBC_LIBS="`odbc_config --libs` -lodbcinst"
+#	AC_MSG_NOTICE(ODBC_CONFIG Variable is $ODBC_CFLAGS)
+#	AC_MSG_NOTICE(ODBC_CONFIG Variable is $ODBC_LIBS)
+#else
 	ODBC_CFLAGS=`pkg-config odbc --cflags`
 	ODBC_LIBS=`pkg-config odbc odbcinst --libs`
 	AC_MSG_NOTICE(PKG-CONFIG Variable is $ODBC_CFLAGS)
 	AC_MSG_NOTICE(PKG-CONFIG Variable is $ODBC_LIBS)
-fi
+#fi
+
+AC_ARG_WITH([unixODBC],
+    [AS_HELP_STRING([--with-unixODBC=DIR], [path to unixODBC installation])]
+    [unixODBC_dir="$withval"],
+    [unixODBC_dir=/usr])
+
+#ODBC_HEADER=`find / -name "sqlext.h" 2>/dev/null | xargs grep -l unixODBC` 
+#AC_MSG_NOTICE( ODBC HEADER Variable is $ODBC_HEADER )
+#ODBCPATH=`AS_DIRNAME(["$ODBC_HEADER"])`
+#AC_MSG_NOTICE( ODBC PATH Variable is $ODBCPATH)
 
 AC_SUBST(ODBC_CFLAGS)
 AC_SUBST(ODBC_LIBS)
+AC_SUBST([ODBCPATH], [$unixodbc_dir])
+AC_DEFINE_UNQUOTED([ODBCPATH], ["$unixODBC_dir"])
+#AC_DEFINE_UNQUOTED([ODBCPATH], [""$unixODBC_dir"/sqlext.h"])
 
 AC_PATH_PROG([PG_CONFIG], [pg_config], [no])
 if test "x$PG_CONFIG" = "xno"; then
@@ -61,9 +77,6 @@ AC_MSG_NOTICE([Found MySQL version: $MYSQL_VERSION])
 
 AC_SUBST(MYSQL_CXXFLAGS)
 AC_SUBST(MYSQL_LIBS)
-
-AC_PROG_AWK
-AC_PROG_GREP
 
 [SQLANY=$(set | $GREP -E 'SQLANY[0-9]{1,}' | $AWK -F= '{ print $2}')]
 AC_MSG_NOTICE([SQLANY variable is $SQLANY])
