@@ -373,6 +373,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     wxPGCell cell1;
     cell1.SetText( property1->GetLabel() );
     cell1.SetFgCol( m_options->GetCellDisabledTextColour() );
+    cell1.SetBgCol( m_options->GetCellBackgroundColour() );
     property1->SetCell( 0, cell1 );
 
     auto property2 = m_options->Append( new wxEnumProperty( _( "Default Langauage" ) ) );
@@ -380,6 +381,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     wxPGCell cell2;
     cell2.SetText( property2->GetLabel() );
     cell2.SetFgCol( m_options->GetCellDisabledTextColour() );
+    cell2.SetBgCol( m_options->GetCellBackgroundColour() );
     property2->SetCell( 0, cell2 );
 
     auto property3 = m_options->Append( new wxEnumProperty( _( "Nested Triggers Enabled" ) ) );
@@ -387,6 +389,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     wxPGCell cell3;
     cell3.SetText( property3->GetLabel() );
     cell3.SetFgCol( m_options->GetCellDisabledTextColour() );
+    cell3.SetBgCol( m_options->GetCellBackgroundColour() );
     property3->SetCell( 0, cell3 );
 
     auto property4 = m_options->Append( new wxEnumProperty( _( "Transform Noise Words" ) ) );
@@ -394,6 +397,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     wxPGCell cell4;
     cell4.SetText( property4->GetLabel() );
     cell4.SetFgCol( m_options->GetCellDisabledTextColour() );
+    cell4.SetBgCol( m_options->GetCellBackgroundColour() );
     property4->SetCell( 0, cell4 );
 
     auto property5 = m_options->Append( new wxEnumProperty( _( "Two Digit Year Cutoff" ) ) );
@@ -401,8 +405,9 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     wxPGCell cell5;
     cell5.SetText( property5->GetLabel() );
     cell5.SetFgCol( m_options->GetCellDisabledTextColour() );
+    cell5.SetBgCol( m_options->GetCellBackgroundColour() );
     property5->SetCell( 0, cell5 );
-
+    m_options->SetInitialSize( wxSize( wxDefaultCoord, 13 * m_options->GetRowHeight() ) );
     sizer_25->Add( m_options, 1, wxEXPAND, 0 );
     sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_26 = new wxStaticBoxSizer( new wxStaticBox( m_mainPanel2, wxID_ANY, wxEmptyString ), wxHORIZONTAL );
