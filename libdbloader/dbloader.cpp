@@ -28,7 +28,11 @@
 #ifdef _IODBCUNIX_FRAMEWORK
 #include "iODBC/sqlext.h"
 #else
+#ifdef __WXMSW__
 #include <sqlext.h>
+#else
+#include config.h
+#endif
 #endif
 #include "wx/dynlib.h"
 #include "wx/stdpaths.h"
