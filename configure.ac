@@ -34,7 +34,7 @@ AC_CONFIG_MACRO_DIRS([m4])
 #fi
 
 AC_ARG_WITH([unixODBC],
-    [AS_HELP_STRING([--with-unixODBC=DIR], [path to unixODBC installation])]
+    [AS_HELP_STRING([--with-unixODBC=DIR], [path to unixODBC installation])],
     [unixODBC_dir="$withval"],
     [unixODBC_dir=/usr])
 
@@ -45,8 +45,8 @@ AC_ARG_WITH([unixODBC],
 
 AC_SUBST(ODBC_CFLAGS)
 AC_SUBST(ODBC_LIBS)
-AC_SUBST([ODBCPATH], [$unixodbc_dir])
-AC_DEFINE_UNQUOTED([ODBCPATH], ["$unixODBC_dir"])
+AC_DEFINE_UNQUOTED([ODBCPATH], ["$unixODBC_dir"/sqlext.h], [Path to unixODBC installation])
+AC_SUBST([ODBCPATH], [$unixODBC_dir])
 #AC_DEFINE_UNQUOTED([ODBCPATH], [""$unixODBC_dir"/sqlext.h"])
 
 AC_PATH_PROG([PG_CONFIG], [pg_config], [no])
