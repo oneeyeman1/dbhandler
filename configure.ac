@@ -45,7 +45,8 @@ AC_ARG_WITH([unixODBC],
 
 AC_SUBST(ODBC_CFLAGS)
 AC_SUBST(ODBC_LIBS)
-AC_DEFINE_UNQUOTED([ODBCPATH], ["$unixODBC_dir"/sqlext.h], [Path to unixODBC installation])
+FULLPATH=`readlink -f "$unixODBC_dir/sqlext.h"`
+AC_DEFINE_UNQUOTED([ODBCPATH], ["$FULLPATH"], [Path to unixODBC installation])
 AC_SUBST([ODBCPATH], [$unixODBC_dir])
 #AC_DEFINE_UNQUOTED([ODBCPATH], [""$unixODBC_dir"/sqlext.h"])
 
