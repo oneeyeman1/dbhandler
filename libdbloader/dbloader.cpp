@@ -31,7 +31,8 @@
 #ifdef __WXMSW__
 #include <sqlext.h>
 #else
-#include config.h
+#include "config.h"
+#include ODBCPATH
 #endif
 #endif
 #include "wx/dynlib.h"
