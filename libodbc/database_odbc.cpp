@@ -27,6 +27,7 @@
 #else
 #include <sql.h>
 #include <sqlext.h>
+#include <odbcss.h>
 #include <odbcinst.h>
 #endif
 #include "sqlserverscript.h"
@@ -10179,6 +10180,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             GetErrorMessage( errorMsg, STMT_ERROR );
             result = 1;
         }
+        std::wstring query6, query7, query8, query9, query10;
         if( !result )
         {
             query1 = L"SELECT name FROM sys.fn_helpcollations()";
@@ -10186,6 +10188,11 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             query3 = L"SELECT lcid, name FROM sys.syslanguages";
             query4 = L"SELECT SUSER_SNAME();";
             query5 = L"SELECT is_auto_close_on, is_auto_create_stats_on, is_auto_shrink_on, is_auto_update_stats_on, is_auto_update_stats_async_on FROM sys.databases";
+            query6 = L"SELECT c.value FROM sys.configurations c WHERE c.name = 'default full-text language'";
+            query7 = L"SELECT l.name FROM sys.syslanguages l WHERE l.lcid = ?";
+            query8 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'nested triggers'";
+            query9 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'transform noise words'";
+            query10 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'two digit year cutoff'";
             static_cast<SQLServerCreateDBOptions &>( options ).m_collations.push_back( L"<default>" );
             qry.reset( new SQLWCHAR[query1.length() + 2] );
             memset( qry.get(), '\0', query1.length() + 2 );
@@ -10443,6 +10450,269 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         {
             ret = SQLFetch( m_hstmt );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLCloseCursor( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+/*        if( !result )
+        {
+            qry.reset( new SQLWCHAR[query6.length() + 2] );
+            memset( qry.get(), '\0', query6.length() + 2 );
+            uc_to_str_cpy( qry.get(), query6 );
+            ret = SQLExecDirect( m_hstmt, qry.get(), SQL_NTS );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }*/
+/*        if( !result )
+        {
+            cbOptions[0] = 0;
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_BINARY, nullptr, 0, &cbOptions[0] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }*/
+        SQLINTEGER lcidname;
+/*        if( !result )
+        {
+            ret = SQLFetch( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLGetData( m_hstmt, 1, SQL_C_SLONG, &lcidname, sizeof( lcidname ), &cbOptions[0] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }*/
+/*        int iValue = 0;
+        if( !result )
+        {
+            ret = SQLColAttribute ( m_hstmt, 1, SQL_CA_SS_VARIANT_TYPE, NULL, 0, NULL, &iValue );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            if( iValue == SQL_INTEGER || iValue == SQL_SMALLINT )
+            {
+                ret = SQLGetData( m_hstmt, 1, SQL_C_SLONG, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.defaultFulltextLCID, sizeof( int ), &cbOptions[0] );
+                if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+                {
+                    GetErrorMessage( errorMsg, STMT_ERROR );
+                    result = 1;
+                }
+            }
+            if( iValue == SQL_CHAR )
+            {
+                SQLCHAR value[256];
+                ret = SQLGetData( m_hstmt, 1, SQL_C_CHAR, &value, sizeof( value ), &cbOptions[0] );
+                if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+                {
+                    GetErrorMessage( errorMsg, STMT_ERROR );
+                    result = 1;
+                }
+            }
+        }*/
+
+        static_cast<SQLServerCreateDBOptions &>( options ).m_options.defaultFulltextLCID = 1033;
+
+        if( !result )
+        {
+            qry.reset( new SQLWCHAR[query7.length() + 2] );
+            memset( qry.get(), '\0', query7.length() + 2 );
+            uc_to_str_cpy( qry.get(), query7 );
+            ret = SQLPrepare( m_hstmt, qry.get(), SQL_NTS );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[0] = 0;
+            ret = SQLBindParameter( m_hstmt, 1, SQL_PARAM_INPUT, SQL_C_SLONG, SQL_INTEGER, 0, 0, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.defaultFulltextLCID, 0, &cbOptions[0] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLExecute( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        SQLWCHAR langName[130];
+        if( !result )
+        {
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_WCHAR, &langName, 130, &cbOptions[1] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLFetch( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+            else
+                str_to_uc_cpy( static_cast<SQLServerCreateDBOptions &>( options ).m_options.defaultLanguage, langName );
+        }
+        if( !result )
+        {
+            ret = SQLCloseCursor( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            qry.reset( new SQLWCHAR[query8.length() + 2] );
+            memset( qry.get(), '\0', query8.length() + 2 );
+            uc_to_str_cpy( qry.get(), query8 );
+            ret = SQLExecDirect( m_hstmt, qry.get(), SQL_NTS );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_SLONG, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.nestedTriggers, 0, &cbOptions[0] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLFetch( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLCloseCursor( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            qry.reset( new SQLWCHAR[query9.length() + 2] );
+            memset( qry.get(), '\0', query9.length() + 2 );
+            uc_to_str_cpy( qry.get(), query9 );
+            ret = SQLExecDirect( m_hstmt, qry.get(), SQL_NTS );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_SLONG, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.transformNoise, 0, &cbOptions[0] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLFetch( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLCloseCursor( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            qry.reset( new SQLWCHAR[query10.length() + 2] );
+            memset( qry.get(), '\0', query10.length() + 2 );
+            uc_to_str_cpy( qry.get(), query10 );
+            ret = SQLExecDirect( m_hstmt, qry.get(), SQL_NTS );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_SLONG, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.twoDigitYear, 0, &cbOptions[0] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLFetch( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLCloseCursor( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
                 result = 1;

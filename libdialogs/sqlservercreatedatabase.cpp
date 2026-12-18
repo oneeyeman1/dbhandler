@@ -368,7 +368,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_options->Append( new wxBoolProperty( _( "Auto Update Statistics Asynchronously" ), _( "Auto Update Statistics Asynchronously" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoUpdateStatAsnc ) );
 
     m_options->Append( new wxPropertyCategory( _( "Containment" ) ) );
-    auto property1 = m_options->Append( new wxIntProperty( _( "Default Fulltext Langyage LCID" ) ) );
+    auto property1 = m_options->Append( new wxIntProperty( _( "Default Fulltext Langyage LCID" ), _( "Default Fulltext Langyage LCID" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.defaultFulltextLCID ) );
     m_options->SetPropertyReadOnly( property1 );
     wxPGCell cell1;
     cell1.SetText( property1->GetLabel() );
@@ -376,7 +376,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     cell1.SetBgCol( m_options->GetCellBackgroundColour() );
     property1->SetCell( 0, cell1 );
 
-    auto property2 = m_options->Append( new wxEnumProperty( _( "Default Langauage" ) ) );
+    auto property2 = m_options->Append( new wxStringProperty( _( "Default Langauage" ), _( "Default Langauage" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.defaultLanguage ) );
     m_options->SetPropertyReadOnly( property2 );
     wxPGCell cell2;
     cell2.SetText( property2->GetLabel() );
@@ -384,7 +384,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     cell2.SetBgCol( m_options->GetCellBackgroundColour() );
     property2->SetCell( 0, cell2 );
 
-    auto property3 = m_options->Append( new wxEnumProperty( _( "Nested Triggers Enabled" ) ) );
+    auto property3 = m_options->Append( new wxBoolProperty( _( "Nested Triggers Enabled" ), _( "Nested Triggers Enabled" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.nestedTriggers ) );
     m_options->SetPropertyReadOnly( property3 );
     wxPGCell cell3;
     cell3.SetText( property3->GetLabel() );
@@ -392,7 +392,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     cell3.SetBgCol( m_options->GetCellBackgroundColour() );
     property3->SetCell( 0, cell3 );
 
-    auto property4 = m_options->Append( new wxEnumProperty( _( "Transform Noise Words" ) ) );
+    auto property4 = m_options->Append( new wxBoolProperty( _( "Transform Noise Words" ), _( "Transform Noise Words" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.transformNoise ) );
     m_options->SetPropertyReadOnly( property4 );
     wxPGCell cell4;
     cell4.SetText( property4->GetLabel() );
@@ -400,7 +400,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     cell4.SetBgCol( m_options->GetCellBackgroundColour() );
     property4->SetCell( 0, cell4 );
 
-    auto property5 = m_options->Append( new wxEnumProperty( _( "Two Digit Year Cutoff" ) ) );
+    auto property5 = m_options->Append( new wxIntProperty( _( "Two Digit Year Cutoff" ), _( "Two Digit Year Cutoff" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.twoDigitYear ) );
     m_options->SetPropertyReadOnly( property5 );
     wxPGCell cell5;
     cell5.SetText( property5->GetLabel() );
