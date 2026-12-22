@@ -10180,7 +10180,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             GetErrorMessage( errorMsg, STMT_ERROR );
             result = 1;
         }
-        std::wstring query6, query7, query8, query9, query10;
+        std::wstring query6, query7, query8, query9, query10, query11;
         if( !result )
         {
             query1 = L"SELECT name FROM sys.fn_helpcollations()";
@@ -10193,6 +10193,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             query8 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'nested triggers'";
             query9 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'transform noise words'";
             query10 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'two digit year cutoff'";
+            query11 = L"SELECT is_cursor_close_on_commit_on FROM sys.databases";
             static_cast<SQLServerCreateDBOptions &>( options ).m_collations.push_back( L"<default>" );
             qry.reset( new SQLWCHAR[query1.length() + 2] );
             memset( qry.get(), '\0', query1.length() + 2 );
@@ -10464,7 +10465,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
                 result = 1;
             }
         }
-/*        if( !result )
+        if( !result )
         {
             qry.reset( new SQLWCHAR[query6.length() + 2] );
             memset( qry.get(), '\0', query6.length() + 2 );
@@ -10475,19 +10476,18 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
                 GetErrorMessage( errorMsg, STMT_ERROR );
                 result = 1;
             }
-        }*/
-/*        if( !result )
+        }
+        if( !result )
         {
             cbOptions[0] = 0;
-            ret = SQLBindCol( m_hstmt, 1, SQL_C_BINARY, nullptr, 0, &cbOptions[0] );
-            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_SLONG, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.defaultFulltextLCID, 0, &cbOptions[0] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
                 result = 1;
             }
-        }*/
-        SQLINTEGER lcidname;
-/*        if( !result )
+        }
+        if( !result )
         {
             ret = SQLFetch( m_hstmt );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
@@ -10498,48 +10498,13 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         }
         if( !result )
         {
-            ret = SQLGetData( m_hstmt, 1, SQL_C_SLONG, &lcidname, sizeof( lcidname ), &cbOptions[0] );
-            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
-            {
-                GetErrorMessage( errorMsg, STMT_ERROR );
-                result = 1;
-            }
-        }*/
-/*        int iValue = 0;
-        if( !result )
-        {
-            ret = SQLColAttribute ( m_hstmt, 1, SQL_CA_SS_VARIANT_TYPE, NULL, 0, NULL, &iValue );
+            ret = SQLCloseCursor( m_hstmt );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
                 result = 1;
             }
         }
-        if( !result )
-        {
-            if( iValue == SQL_INTEGER || iValue == SQL_SMALLINT )
-            {
-                ret = SQLGetData( m_hstmt, 1, SQL_C_SLONG, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.defaultFulltextLCID, sizeof( int ), &cbOptions[0] );
-                if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
-                {
-                    GetErrorMessage( errorMsg, STMT_ERROR );
-                    result = 1;
-                }
-            }
-            if( iValue == SQL_CHAR )
-            {
-                SQLCHAR value[256];
-                ret = SQLGetData( m_hstmt, 1, SQL_C_CHAR, &value, sizeof( value ), &cbOptions[0] );
-                if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
-                {
-                    GetErrorMessage( errorMsg, STMT_ERROR );
-                    result = 1;
-                }
-            }
-        }*/
-
-        static_cast<SQLServerCreateDBOptions &>( options ).m_options.defaultFulltextLCID = 1033;
-
         if( !result )
         {
             qry.reset( new SQLWCHAR[query7.length() + 2] );
@@ -10694,6 +10659,46 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         if( !result )
         {
             ret = SQLBindCol( m_hstmt, 1, SQL_C_SLONG, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.twoDigitYear, 0, &cbOptions[0] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLFetch( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLCloseCursor( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            qry.reset( new SQLWCHAR[query11.length() + 2] );
+            memset( qry.get(), '\0', query11.length() + 2 );
+            uc_to_str_cpy( qry.get(), query11 );
+            ret = SQLExecDirect( m_hstmt, qry.get(), SQL_NTS );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[0] = 0;
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.closeCursor, 0, &cbOptions[0] );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );

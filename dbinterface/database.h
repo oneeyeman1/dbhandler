@@ -80,9 +80,9 @@ struct SQLServerCreateDBOptions : public CreateDBOptions
     };
     struct options
     {
-        bool isAutoClose, isAutoCreateStat, isAutoShrink, isAutoUpdateStat, isAutoUpdateStatAsnc;
-        int defaultFulltextLCID, nestedTriggers, transformNoise, twoDigitYear;
-        std::wstring defaultLanguage;
+        bool isAutoClose, isAutoCreateStat, isAutoShrink, isAutoUpdateStat, isAutoUpdateStatAsnc, closeCursor, fsAccess;
+        int defaultFulltextLCID, nestedTriggers, transformNoise, twoDigitYear, defaultCursor;
+        std::wstring defaultLanguage, fsDirName;
     } m_options;
     std::wstring m_containment, m_collation, m_fullText, m_persistentlog, m_defaultDir, m_connectedUser;
     std::vector<FileSpec> m_fileSpecs, m_logs;

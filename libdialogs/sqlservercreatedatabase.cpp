@@ -407,6 +407,14 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     cell5.SetFgCol( m_options->GetCellDisabledTextColour() );
     cell5.SetBgCol( m_options->GetCellBackgroundColour() );
     property5->SetCell( 0, cell5 );
+
+    m_options->Append( new wxPropertyCategory( _( "Cursor" ) ) );
+    m_options->Append( new wxBoolProperty( _( "Close Cursor on Commit Enabled" ), _( "Close Cursor on Commit Enabled" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.closeCursor ) );
+
+    m_options->Append( new wxPropertyCategory( _( "FILESTREAM" ) ) );
+    m_options->Append( new wxDirProperty( _( "FILESTREAM Directory Name" ), _( "FILESTREAM Directory Name" ) ) );
+    m_options->Append( new wxBoolProperty( _( "FILESTREAM Non-Transacted Access" ), _( "FILESTREAM Non-Transacted Access" ) ) );
+
     m_options->SetInitialSize( wxSize( wxDefaultCoord, 13 * m_options->GetRowHeight() ) );
     sizer_25->Add( m_options, 1, wxEXPAND, 0 );
     sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
@@ -503,20 +511,22 @@ void SQLServerNewDB::OnPane(wxCommandEvent &WXUNUSED(event))  // wxGlade: SQLSer
         m_mainPanel2->Hide();
         m_mainPanel3->Hide();
         m_dbName->SetFocus();
+        m_mainPanel1->Layout();
         break;
     case 1:
         m_mainPanel1->Hide();
         m_mainPanel2->Show();
         m_mainPanel3->Hide();
+        m_mainPanel2->Layout();
         break;
     case 2:
         m_mainPanel1->Hide();
         m_mainPanel2->Hide();
         m_mainPanel3->Show();
+        m_mainPanel3->Layout();
         break;
     }
     Layout();
-    SendSizeEvent();
 }
 
 
