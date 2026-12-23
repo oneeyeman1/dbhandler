@@ -16,6 +16,19 @@
 // begin wxGlade: ::extracode
 // end wxGlade
 
+class ConnectionProperties : public wxDialog
+{
+public:
+    ConnectionProperties(wxWindow *parent, wxWindowID id, const wxString &title);
+private:
+    wxPanel* panel_1;
+    wxStaticText* m_label;
+    wxPropertyGrid* m_properties;
+    wxStaticText* m_propertyName;
+    wxStaticText* m_propertyDescription;
+    wxButton* m_ok;
+    wxButton* m_help;
+};
 
 class WXEXPORT SQLServerNewDB : public wxDialog
 {
@@ -88,6 +101,7 @@ protected:
     void SOnFilesEditorCreated(wxGridEditorCreatedEvent &event);
     void OnBrowseOnwer(wxCommandEvent &event);
     void OnOptionPropertyChange(wxPropertyGridEvent &event);
+    void OnConnectionProperties(wxCommandEvent &event);
 }; // wxGlade: end class
 
 

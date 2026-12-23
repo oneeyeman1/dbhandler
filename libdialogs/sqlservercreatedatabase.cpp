@@ -37,7 +37,48 @@
 // begin wxGlade: ::extracode
 // end wxGlade
 
+ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, const wxString &title) : wxDialog( parent, id, title)
+{
+    // begin wxGlade: ConnectionProperties::ConnectionProperties
+    SetTitle( title );
+    panel_1 = new wxPanel( this, wxID_ANY );
+    auto sizer_1 = new wxBoxSizer( wxHORIZONTAL );
+    sizer_1->Add( 5, 5, 0, wxEXPAND, 0 );
+    auto sizer_2 = new wxBoxSizer( wxVERTICAL );
+    sizer_1->Add( sizer_2, 0, wxEXPAND, 0 );
+    sizer_2->Add( 5, 5, 0, wxEXPAND, 0 );
+    auto sizer_3 = new wxBoxSizer(wxVERTICAL);
+    sizer_2->Add( sizer_3, 0, wxEXPAND, 0 );
+    m_label = new wxStaticText( panel_1, wxID_ANY, _( "Current connection propertiies" ) );
+    sizer_3->Add( m_label, 0, 0, 0 );
+    sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
+    sizer_3->Add( 0, 0, 0, 0, 0 );
+    sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
+    m_properties = new wxPropertyGrid( panel_1, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxPG_SPLITTER_AUTO_CENTER );
+    sizer_3->Add( m_properties, 1, wxEXPAND, 0 );
+    sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
+    auto sizer_4 = new wxStaticBoxSizer(new wxStaticBox(panel_1, wxID_ANY, wxEmptyString), wxVERTICAL);
+    sizer_3->Add( sizer_4, 0, wxEXPAND, 0 );
+    m_propertyName = new wxStaticText( sizer_4->GetStaticBox(), wxID_ANY, _( "Property Name" ) );
+    sizer_4->Add( m_propertyName, 0, wxEXPAND, 0 );
+    sizer_4->Add( 5, 5, 0, wxEXPAND, 0 );
+    m_propertyDescription = new wxStaticText( sizer_4->GetStaticBox(), wxID_ANY, _( "Property Description" ) );
+    sizer_4->Add( m_propertyDescription, 0, wxEXPAND, 0 );
+    sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
 
+    auto sizer_5 = new wxStdDialogButtonSizer;
+    sizer_5->Add( new wxButton( panel_1, wxID_OK, _( "Close" ) ) );
+    sizer_5->Add( new wxButton( panel_1, wxID_HELP, _( "Help" ) ) );
+    sizer_5->Realize();
+    sizer_3->Add( sizer_5, 0, wxALIGN_RIGHT, 0 );
+
+    sizer_2->Add( 5, 5, 0, wxEXPAND, 0 );
+    sizer_1->Add( 5, 5, 0, wxEXPAND, 0 );
+
+    panel_1->SetSizer( sizer_1 );
+    Layout();
+    // end wxGlade
+}
 
 SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& title, Database *db, std::unique_ptr<CreateDBOptions> &options):
     wxDialog(parent, id, title)
@@ -92,10 +133,11 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     sizer_9->Add( 5, 5, 0, wxEXPAND, 0 );
     m_label4 = new wxStaticText( m_panel1, wxID_ANY, _( "Connection" ) );
     sizer_9->Add( m_label4, 0, wxEXPAND, 0 );
-    m_connection = new wxStaticText( m_panel1, wxID_ANY, server + '\\' + db->GetTableVector().m_connectedUser );
+    m_connection = new wxStaticText( m_panel1, wxID_ANY, m_fullOptions->m_connectedUser );
     sizer_9->Add( m_connection, 0, wxEXPAND, 0 );
     sizer_9->Add( 5, 5, 0, wxEXPAND, 0 );
     m_hyperlink = new wxHyperlinkCtrl( m_panel1, wxID_ANY, _( "Vew connection propertiies" ), wxEmptyString, wxDefaultPosition, wxDefaultSize, wxHL_DEFAULT_STYLE );
+    m_hyperlink->Bind( wxEVT_HYPERLINK, &SQLServerNewDB::OnConnectionProperties, this );
     sizer_9->Add( m_hyperlink, 0, wxEXPAND, 0 );
     sizer_8->Add( 5, 5, 0, wxEXPAND, 0 );
     sizer_7->Add( 5, 5, 0, wxEXPAND, 0 );
@@ -260,7 +302,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
 
     m_files->SetCellEditor( 1, 5, new GridCellFilePickerEditor );
     m_files->SetCellRenderer( 1, 5, new GridCellFilePickerRenderer );
-    m_files->SetCellValue( 1,  5, static_cast<SQLServerCreateDBOptions *>( options.get() )->m_defaultDir );
+    m_files->SetCellValue( 1,  5, m_fullOptions->m_defaultDir );
 
     m_files->SetColSize( 0, -1 );
     m_files->SetColSize( 1, sizeCol11.GetWidth() );
@@ -306,7 +348,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_label10 = new wxStaticText( m_mainPanel2, wxID_ANY, _( "Collation:" ) );
     grid_sizer_3->Add( m_label10, 0, wxALIGN_CENTER_VERTICAL, 0 );
     m_collation = new wxChoice( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, nullptr );
-    auto collations = static_cast<SQLServerCreateDBOptions *>( options.get() )->m_collations;
+    auto collations = m_fullOptions->m_collations;
     m_collation->Set( collations );
     m_collation->SetSelection( 0 );
     grid_sizer_3->Add( m_collation, 0, 0, 0 );
@@ -361,14 +403,14 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_options->Bind( wxEVT_PG_ITEM_EXPANDED, &SQLServerNewDB::OnOptionPropertyChange, this );
 
     m_options->Append( new wxPropertyCategory( _( "Automatic" ) ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Close" ), _( "Auto Close" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoClose ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Create Statistics" ), _( "Auto Create Statistics" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoCreateStat ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Shrink" ), _( "Auto Shrink" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoShrink ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics" ), _( "Auto Update Statistics" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoUpdateStat ) );
-    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics Asynchronously" ), _( "Auto Update Statistics Asynchronously" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.isAutoUpdateStatAsnc ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Close" ), _( "Auto Close" ), m_fullOptions->m_options.isAutoClose ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Create Statistics" ), _( "Auto Create Statistics" ), m_fullOptions->m_options.isAutoCreateStat ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Shrink" ), _( "Auto Shrink" ), m_fullOptions->m_options.isAutoShrink ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics" ), _( "Auto Update Statistics" ), m_fullOptions->m_options.isAutoUpdateStat ) );
+    m_options->Append( new wxBoolProperty( _( "Auto Update Statistics Asynchronously" ), _( "Auto Update Statistics Asynchronously" ), m_fullOptions->m_options.isAutoUpdateStatAsnc ) );
 
     m_options->Append( new wxPropertyCategory( _( "Containment" ) ) );
-    auto property1 = m_options->Append( new wxIntProperty( _( "Default Fulltext Langyage LCID" ), _( "Default Fulltext Langyage LCID" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.defaultFulltextLCID ) );
+    auto property1 = m_options->Append( new wxIntProperty( _( "Default Fulltext Langyage LCID" ), _( "Default Fulltext Langyage LCID" ), m_fullOptions->m_options.defaultFulltextLCID ) );
     m_options->SetPropertyReadOnly( property1 );
     wxPGCell cell1;
     cell1.SetText( property1->GetLabel() );
@@ -376,7 +418,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     cell1.SetBgCol( m_options->GetCellBackgroundColour() );
     property1->SetCell( 0, cell1 );
 
-    auto property2 = m_options->Append( new wxStringProperty( _( "Default Langauage" ), _( "Default Langauage" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.defaultLanguage ) );
+    auto property2 = m_options->Append( new wxStringProperty( _( "Default Langauage" ), _( "Default Langauage" ), m_fullOptions->m_options.defaultLanguage ) );
     m_options->SetPropertyReadOnly( property2 );
     wxPGCell cell2;
     cell2.SetText( property2->GetLabel() );
@@ -384,7 +426,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     cell2.SetBgCol( m_options->GetCellBackgroundColour() );
     property2->SetCell( 0, cell2 );
 
-    auto property3 = m_options->Append( new wxBoolProperty( _( "Nested Triggers Enabled" ), _( "Nested Triggers Enabled" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.nestedTriggers ) );
+    auto property3 = m_options->Append( new wxBoolProperty( _( "Nested Triggers Enabled" ), _( "Nested Triggers Enabled" ), m_fullOptions->m_options.nestedTriggers ) );
     m_options->SetPropertyReadOnly( property3 );
     wxPGCell cell3;
     cell3.SetText( property3->GetLabel() );
@@ -392,7 +434,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     cell3.SetBgCol( m_options->GetCellBackgroundColour() );
     property3->SetCell( 0, cell3 );
 
-    auto property4 = m_options->Append( new wxBoolProperty( _( "Transform Noise Words" ), _( "Transform Noise Words" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.transformNoise ) );
+    auto property4 = m_options->Append( new wxBoolProperty( _( "Transform Noise Words" ), _( "Transform Noise Words" ), m_fullOptions->m_options.transformNoise ) );
     m_options->SetPropertyReadOnly( property4 );
     wxPGCell cell4;
     cell4.SetText( property4->GetLabel() );
@@ -400,7 +442,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     cell4.SetBgCol( m_options->GetCellBackgroundColour() );
     property4->SetCell( 0, cell4 );
 
-    auto property5 = m_options->Append( new wxIntProperty( _( "Two Digit Year Cutoff" ), _( "Two Digit Year Cutoff" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.twoDigitYear ) );
+    auto property5 = m_options->Append( new wxIntProperty( _( "Two Digit Year Cutoff" ), _( "Two Digit Year Cutoff" ), m_fullOptions->m_options.twoDigitYear ) );
     m_options->SetPropertyReadOnly( property5 );
     wxPGCell cell5;
     cell5.SetText( property5->GetLabel() );
@@ -409,7 +451,7 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     property5->SetCell( 0, cell5 );
 
     m_options->Append( new wxPropertyCategory( _( "Cursor" ) ) );
-    m_options->Append( new wxBoolProperty( _( "Close Cursor on Commit Enabled" ), _( "Close Cursor on Commit Enabled" ), static_cast<SQLServerCreateDBOptions *>( options.get() )->m_options.closeCursor ) );
+    m_options->Append( new wxBoolProperty( _( "Close Cursor on Commit Enabled" ), _( "Close Cursor on Commit Enabled" ), m_fullOptions->m_options.closeCursor ) );
 
     m_options->Append( new wxPropertyCategory( _( "FILESTREAM" ) ) );
     m_options->Append( new wxDirProperty( _( "FILESTREAM Directory Name" ), _( "FILESTREAM Directory Name" ) ) );
@@ -639,6 +681,7 @@ void SQLServerNewDB::SOnFilesEditorCreated(wxGridEditorCreatedEvent &event)
         }
     }
 }
+
 void SQLServerNewDB::OnBrowseOnwer(wxCommandEvent &WXUNUSED(event))
 {
     SelectDBOwner dlg( nullptr, wxID_ANY, "" );
@@ -648,4 +691,10 @@ void SQLServerNewDB::OnBrowseOnwer(wxCommandEvent &WXUNUSED(event))
 void SQLServerNewDB::OnOptionPropertyChange(wxPropertyGridEvent &event)
 {
     m_option->SetLabel( event.GetProperty()->GetName() );
+}
+
+void SQLServerNewDB::OnConnectionProperties(wxCommandEvent &event)
+{
+    ConnectionProperties dlg( nullptr, wxID_ANY, _( "Connection Properties" ) );
+    dlg.ShowModal();
 }
