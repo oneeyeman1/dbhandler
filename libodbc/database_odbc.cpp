@@ -10374,7 +10374,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         {
             SQLFetch( m_hstmt );
             if( ret == SQL_SUCCESS || ret == SQL_SUCCESS_WITH_INFO )
-                str_to_uc_cpy( static_cast<SQLServerCreateDBOptions &>( options ).m_connectedUser, user );
+                str_to_uc_cpy( static_cast<SQLServerCreateDBOptions &>( options ).m_connectedUser, name );
             else
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
