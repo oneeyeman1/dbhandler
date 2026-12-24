@@ -19,7 +19,9 @@
 class ConnectionProperties : public wxDialog
 {
 public:
-    ConnectionProperties(wxWindow *parent, wxWindowID id, const wxString &title);
+    ConnectionProperties(wxWindow *parent, wxWindowID id, const wxString &title, SQLServerCreateDBOptions *fullOptions);
+protected:
+    void OnPropertySelectionChanged(wxPropertyGridEvent &event);
 private:
     wxPanel* panel_1;
     wxStaticText* m_label;

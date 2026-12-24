@@ -37,7 +37,7 @@
 // begin wxGlade: ::extracode
 // end wxGlade
 
-ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, const wxString &title) : wxDialog( parent, id, title)
+ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, const wxString &title, SQLServerCreateDBOptions *fullOptions) : wxDialog( parent, id, title)
 {
     // begin wxGlade: ConnectionProperties::ConnectionProperties
     SetTitle( title );
@@ -55,11 +55,33 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     sizer_3->Add( 0, 0, 0, 0, 0 );
     sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
     m_properties = new wxPropertyGrid( panel_1, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxPG_SPLITTER_AUTO_CENTER );
+    m_properties->Bind( wxEVT_PG_SELECTED, &ConnectionProperties::OnPropertySelectionChanged, this );
+    m_properties->Append( new wxPropertyCategory( _( "Authentication" ) ) );
+    auto prop1 = m_properties->Append( new wxStringProperty( _( "Authentication Method" ), _( "The product authentication type used for the connection" ), fullOptions->m_connection.m_mode ) );
+    m_properties->SetPropertyReadOnly( prop1 );
+    auto prop2 = m_properties->Append( new wxStringProperty( _( "User Name" ), _( "The name of the user or login used to connect" ), fullOptions->m_connectedUser ) );
+    m_properties->SetPropertyReadOnly( prop2 );
+    m_properties->Append( new wxPropertyCategory( _( "Connection" ) ) );
+    auto prop3 = m_properties->Append( new wxStringProperty( _( "Database" ), _( "Database name of the connection" ), _( "master" ) ) );
+    m_properties->SetPropertyReadOnly( prop3 );
+    auto prop4 = m_properties->Append( new wxIntProperty( _( "SPID" ), _( "System process ID assigned by the server to the connection" ), fullOptions->m_connection.m_spid ) );
+    m_properties->SetPropertyReadOnly( prop4 );
+    auto prop5 = m_properties->Append( new wxStringProperty( _( "Network Protocol" ), _( "Network protocol of the connection" ), fullOptions->m_connection.m_protocol ) );
+    m_properties->SetPropertyReadOnly( prop5 );
+    auto prop6 = m_properties->Append( new wxIntProperty( _( "Network Packet Size" ), _( "Packet size used when communicarinf with the server" ), fullOptions->m_connection.m_packetSize ) );
+    m_properties->SetPropertyReadOnly( prop6 );
+    auto prop7 = m_properties->Append( new wxIntProperty( _( "Connection Timeout" ), _( "The wait in seconds when connecting to SQL Server returning a \"failure to connect\" error" ), fullOptions->m_connection.m_timeout ) );
+    m_properties->SetPropertyReadOnly( prop7 );
+    auto prop8 = m_properties->Append( new wxIntProperty( _( "Executon Timeout" ), _( "The wait in seconds for eecution of a task to finish on the server" ), fullOptions->m_connection.m_execTimeout ) );
+    m_properties->SetPropertyReadOnly( prop8 );
+    //    m_properties->FitColumns();
+//    m_properties->SetInitialSize( wxSize( -1, 20 * m_properties->GetRowHeight() ) );
     sizer_3->Add( m_properties, 1, wxEXPAND, 0 );
     sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_4 = new wxStaticBoxSizer(new wxStaticBox(panel_1, wxID_ANY, wxEmptyString), wxVERTICAL);
     sizer_3->Add( sizer_4, 0, wxEXPAND, 0 );
     m_propertyName = new wxStaticText( sizer_4->GetStaticBox(), wxID_ANY, _( "Property Name" ) );
+    m_propertyName->SetFont( m_propertyName->GetFont().Bold() );
     sizer_4->Add( m_propertyName, 0, wxEXPAND, 0 );
     sizer_4->Add( 5, 5, 0, wxEXPAND, 0 );
     m_propertyDescription = new wxStaticText( sizer_4->GetStaticBox(), wxID_ANY, _( "Property Description" ) );
@@ -78,6 +100,13 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     panel_1->SetSizer( sizer_1 );
     Layout();
     // end wxGlade
+}
+
+void ConnectionProperties::OnPropertySelectionChanged(wxPropertyGridEvent &event)
+{
+    auto prop = event.GetProperty();
+    m_propertyName->SetLabel( prop->GetLabel() );
+    m_propertyDescription->SetLabel( prop->GetName() );
 }
 
 SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& title, Database *db, std::unique_ptr<CreateDBOptions> &options):
@@ -693,8 +722,8 @@ void SQLServerNewDB::OnOptionPropertyChange(wxPropertyGridEvent &event)
     m_option->SetLabel( event.GetProperty()->GetName() );
 }
 
-void SQLServerNewDB::OnConnectionProperties(wxCommandEvent &event)
+void SQLServerNewDB::OnConnectionProperties(wxCommandEvent &WXUNUSED(event))
 {
-    ConnectionProperties dlg( nullptr, wxID_ANY, _( "Connection Properties" ) );
+    ConnectionProperties dlg( nullptr, wxID_ANY, _( "Connection Properties" ), m_fullOptions );
     dlg.ShowModal();
 }
