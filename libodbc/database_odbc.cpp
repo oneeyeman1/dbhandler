@@ -10629,7 +10629,8 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
-                result = 1;
+                result = 1;            SQLINTEGER cbOptions = 0;
+
             }
         }
         if( !result )
@@ -10897,8 +10898,8 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         }
         if( !result )
         {
-            cbOptions[0] = 0;
-            ret = SQLGetConnectAttr( m_hdbc, SQL_ATTR_LOGIN_TIMEOUT, (SQLPOINTER) &static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_timeout, 0, &cbOptions[0] );
+            SQLINTEGER cbOptions = 0;
+            ret = SQLGetConnectAttr( m_hdbc, SQL_ATTR_LOGIN_TIMEOUT, (SQLPOINTER) &static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_timeout, 0, &cbOptions );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
@@ -10907,8 +10908,8 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         }
         if( !result )
         {
-            cbOptions[0] = 0;
-            ret = SQLGetStmtAttr( m_hstmt, SQL_ATTR_QUERY_TIMEOUT, (SQLPOINTER) &static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_execTimeout, 0, &cbOptions[0] );
+            SQLINTEGER cbOptions;
+            ret = SQLGetStmtAttr( m_hstmt, SQL_ATTR_QUERY_TIMEOUT, (SQLPOINTER) &static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_execTimeout, 0, &cbOptions );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
@@ -10976,11 +10977,11 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
                 result = 1;
             }
         }
-        SQLWCHAR name[100], version[20];
+        SQLWCHAR productName[100], version[20];
         if( !result )
         {
             cbOptions[1] = SQL_NTS;
-            ret = SQLBindCol( m_hstmt, 1, SQL_C_WCHAR, &name, 100, &cbOptions[1] );
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_WCHAR, &productName, 100, &cbOptions[1] );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
@@ -11007,8 +11008,8 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             }
             else
             {
-                str_to_uc_cpy(( static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_productName, name );
-                str_to_uc_cpy(( static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_productVersion, version );
+                str_to_uc_cpy( static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_productName, name );
+                str_to_uc_cpy( static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_productVersion, version );
             }
         }
         if( !result )
