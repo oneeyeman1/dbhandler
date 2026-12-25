@@ -10180,7 +10180,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             GetErrorMessage( errorMsg, STMT_ERROR );
             result = 1;
         }
-        std::wstring query6, query7, query8, query9, query10, query11, query30, query31, query32, query33, query34;
+        std::wstring query6, query7, query8, query9, query10, query11, query30, query31, query32, query33, query34, query35;
         if( !result )
         {
             query1 = L"SELECT name FROM sys.fn_helpcollations()";
@@ -10199,6 +10199,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             query32 = L"SELECT CONNECTIONPROPERTY( 'net_transport' )";
             query33 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'network packet size (B)'";
             query34 = L"SELECT encrypt_option FROM sys.dm_exec_connections WHERE session_id = @@SPID";
+            query35 = L"SELECT SERVERPROPERTY('Edition') AS Edition, SERVERPROPERTY('ProductVersion') AS ProductVersion";
             static_cast<SQLServerCreateDBOptions &>( options ).m_collations.push_back( L"<default>" );
             qry.reset( new SQLWCHAR[query1.length() + 2] );
             memset( qry.get(), '\0', query1.length() + 2 );
@@ -10930,7 +10931,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         if( !result )
         {
             cbOptions[1] = SQL_NTS;
-            ret = SQLBindCol( m_hstmt, 1, SQL_C_WCHAR, &encryption, 40, &cbOptions[0] );
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_WCHAR, &encryption, 40, &cbOptions[1] );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
@@ -10952,6 +10953,62 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
                 str_to_uc_cpy( temp, encryption );
                 if( temp == L"TRUE" )
                     static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_encrypted = true;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLCloseCursor( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            qry.reset( new SQLWCHAR[query35.length() + 2] );
+            memset( qry.get(), '\0', query35.length() + 2 );
+            uc_to_str_cpy( qry.get(), query35 );
+            ret = SQLExecDirect( m_hstmt, qry.get(), SQL_NTS );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        SQLWCHAR name[100], version[20];
+        if( !result )
+        {
+            cbOptions[1] = SQL_NTS;
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_WCHAR, &name, 100, &cbOptions[1] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[2] = SQL_NTS;
+            ret = SQLBindCol( m_hstmt, 2, SQL_C_WCHAR, &version, 20, &cbOptions[2] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLFetch( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+            else
+            {
+                str_to_uc_cpy(( static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_productName, name );
+                str_to_uc_cpy(( static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_productVersion, version );
             }
         }
         if( !result )

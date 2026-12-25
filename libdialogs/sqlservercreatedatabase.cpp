@@ -77,6 +77,12 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     m_properties->SetPropertyReadOnly( prop8 );
     auto prop9 = m_properties->Append( new wxBoolProperty( _( "Encrypted" ), _( "Whether the connection is encryppted" ), fullOptions->m_connection.m_encrypted ) );
     m_properties->SetPropertyReadOnly( prop9 );
+    m_properties->Append( new wxPropertyCategory( _( "Product" ) ) );
+    auto prop10 = m_properties->Append( new wxStringProperty( _( "Product Name" ), _( "SQL Server product name" ), fullOptions->m_connection.m_productName ) );
+    m_properties->SetPropertyReadOnly( prop10 );
+    m_properties->Append( new wxPropertyCategory( _( "Product" ) ) );
+    auto prop11 = m_properties->Append( new wxStringProperty( _( "Product Version" ), _( "SQL Server product version" ), fullOptions->m_connection.m_productVersion ) );
+    m_properties->SetPropertyReadOnly( prop10 );
     sizer_3->Add( m_properties, 1, wxEXPAND, 0 );
     sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_4 = new wxStaticBoxSizer(new wxStaticBox(panel_1, wxID_ANY, wxEmptyString), wxVERTICAL);
