@@ -45,10 +45,10 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     auto sizer_1 = new wxBoxSizer( wxHORIZONTAL );
     sizer_1->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_2 = new wxBoxSizer( wxVERTICAL );
-    sizer_1->Add( sizer_2, 0, wxEXPAND, 0 );
+    sizer_1->Add( sizer_2, 1, wxEXPAND, 0 );
     sizer_2->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_3 = new wxBoxSizer(wxVERTICAL);
-    sizer_2->Add( sizer_3, 0, wxEXPAND, 0 );
+    sizer_2->Add( sizer_3, 1, wxEXPAND, 0 );
     m_label = new wxStaticText( panel_1, wxID_ANY, _( "Current connection propertiies" ) );
     sizer_3->Add( m_label, 0, 0, 0 );
     sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
@@ -59,6 +59,7 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     m_properties->Append( new wxPropertyCategory( _( "Authentication" ) ) );
     auto prop1 = m_properties->Append( new wxStringProperty( _( "Authentication Method" ), _( "The product authentication type used for the connection" ), fullOptions->m_connection.m_mode ) );
     m_properties->SetPropertyReadOnly( prop1 );
+    m_properties->SetMinSize( wxSize( m_properties->GetBestSize().x + m_properties->GetWindowBorderSize().x, 20 * m_properties->GetRowHeight() ) );
     auto prop2 = m_properties->Append( new wxStringProperty( _( "User Name" ), _( "The name of the user or login used to connect" ), fullOptions->m_connectedUser ) );
     m_properties->SetPropertyReadOnly( prop2 );
     m_properties->Append( new wxPropertyCategory( _( "Connection" ) ) );
@@ -74,8 +75,8 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     m_properties->SetPropertyReadOnly( prop7 );
     auto prop8 = m_properties->Append( new wxIntProperty( _( "Executon Timeout" ), _( "The wait in seconds for eecution of a task to finish on the server" ), fullOptions->m_connection.m_execTimeout ) );
     m_properties->SetPropertyReadOnly( prop8 );
-    //    m_properties->FitColumns();
-//    m_properties->SetInitialSize( wxSize( -1, 20 * m_properties->GetRowHeight() ) );
+    auto prop9 = m_properties->Append( new wxBoolProperty( _( "Encrypted" ), _( "Whether the connection is encryppted" ), fullOptions->m_connection.m_encrypted ) );
+    m_properties->SetPropertyReadOnly( prop9 );
     sizer_3->Add( m_properties, 1, wxEXPAND, 0 );
     sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_4 = new wxStaticBoxSizer(new wxStaticBox(panel_1, wxID_ANY, wxEmptyString), wxVERTICAL);
@@ -100,6 +101,8 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     panel_1->SetSizer( sizer_1 );
     Layout();
     // end wxGlade
+    Fit();
+    m_properties->SetSplitterLeft();
 }
 
 void ConnectionProperties::OnPropertySelectionChanged(wxPropertyGridEvent &event)
@@ -725,5 +728,6 @@ void SQLServerNewDB::OnOptionPropertyChange(wxPropertyGridEvent &event)
 void SQLServerNewDB::OnConnectionProperties(wxCommandEvent &WXUNUSED(event))
 {
     ConnectionProperties dlg( nullptr, wxID_ANY, _( "Connection Properties" ), m_fullOptions );
+    dlg.Center();
     dlg.ShowModal();
 }
