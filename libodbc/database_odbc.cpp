@@ -10180,7 +10180,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             GetErrorMessage( errorMsg, STMT_ERROR );
             result = 1;
         }
-        std::wstring query6, query7, query8, query9, query10, query11, query30, query31, query32, query33, query34, query35, query36, query37, query38;
+        std::wstring query6, query7, query8, query9, query10, query11, query30, query31, query32, query33, query34, query35, query36, query37, query38, query39;
         if( !result )
         {
             query1 = L"SELECT name FROM sys.fn_helpcollations()";
@@ -10203,6 +10203,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             query36 = L"SELECT @@SERVERNAME";
             query37 = L"SELECT @@SERVICENAME, @@LANGUAGE, CONVERT(varchar(256), SERVERPROPERTY('Collation')), SERVERPROPERTY('MachineName')";
             query38 = L"SELECT host_platform FROM sys.dm_os_host_info";
+            query39 = L"SELECT windows_release FROM sys.dm_os_windows_info";
             static_cast<SQLServerCreateDBOptions &>( options ).m_collations.push_back( L"<default>" );
             qry.reset( new SQLWCHAR[query1.length() + 2] );
             memset( qry.get(), '\0', query1.length() + 2 );
@@ -11182,6 +11183,60 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             else
             {
                 str_to_uc_cpy( static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_platform, platform );
+            }
+        }
+        if( !result )
+        {
+            ret = SQLCloseCursor( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            qry.reset( new SQLWCHAR[query39.length() + 2] );
+            memset( qry.get(), '\0', query39.length() + 2 );
+            uc_to_str_cpy( qry.get(), query39 );
+            ret = SQLExecDirect( m_hstmt, qry.get(), SQL_NTS );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        SQLWCHAR osVersion[100];
+        if( !result )
+        {
+            cbOptions[1] = SQL_NTS;
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_WCHAR, &osVersion, 100, &cbOptions[1] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLFetch( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+            else
+            {
+                str_to_uc_cpy( static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_osVersion, osVersion );
+            }
+        }
+        if( !result )
+        {
+            ret = SQLCloseCursor( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
             }
         }
     }

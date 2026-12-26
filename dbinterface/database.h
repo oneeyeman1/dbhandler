@@ -87,7 +87,7 @@ struct SQLServerCreateDBOptions : public CreateDBOptions
     struct connection
     {
         std::wstring m_mode, m_protocol, m_productName, m_productVersion, m_serverName, m_instanceName;
-        std::wstring m_language, m_collation, m_hostName, m_platform;
+        std::wstring m_language, m_collation, m_hostName, m_platform, m_osVersion;
         int m_spid, m_packetSize, m_timeout, m_execTimeout;
         bool m_encrypted;
     } m_connection;
