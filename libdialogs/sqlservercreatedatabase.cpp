@@ -97,7 +97,9 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     auto prop17 = m_properties->Append( new wxStringProperty( _( "Platform" ), _( "" ), fullOptions->m_connection.m_platform ) );
     m_properties->SetPropertyReadOnly( prop17 );
     auto prop18 = m_properties->Append( new wxStringProperty( _( "Operating System" ), _( "" ), fullOptions->m_connection.m_osVersion ) );
-    m_properties->SetPropertyReadOnly( prop17 );
+    m_properties->SetPropertyReadOnly( prop18 );
+    auto prop19 = m_properties->Append( new wxIntProperty( _( "Processors" ), _( "Number of processors" ), fullOptions->m_connection.m_cpuCount ) );
+    m_properties->SetPropertyReadOnly( prop19 );
     sizer_3->Add( m_properties, 1, wxEXPAND, 0 );
     sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_4 = new wxStaticBoxSizer(new wxStaticBox(panel_1, wxID_ANY, wxEmptyString), wxVERTICAL);
