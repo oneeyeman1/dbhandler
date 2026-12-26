@@ -100,6 +100,8 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     m_properties->SetPropertyReadOnly( prop18 );
     auto prop19 = m_properties->Append( new wxIntProperty( _( "Processors" ), _( "Number of processors" ), fullOptions->m_connection.m_cpuCount ) );
     m_properties->SetPropertyReadOnly( prop19 );
+    auto prop20 = m_properties->Append( new wxIntProperty( _( "Operating System Memory" ), _( "Number of processors" ), fullOptions->m_connection.m_ram ) );
+    m_properties->SetPropertyReadOnly( prop20 );
     sizer_3->Add( m_properties, 1, wxEXPAND, 0 );
     sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_4 = new wxStaticBoxSizer(new wxStaticBox(panel_1, wxID_ANY, wxEmptyString), wxVERTICAL);
