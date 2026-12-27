@@ -147,6 +147,8 @@ int MySQLDatabase::Connect(const std::wstring &selectedDSN, std::vector<std::wst
     }
     else
     {
+        unsigned long max_packet = 536870912;
+        mysql_options( m_db, MYSQL_OPT_MAX_ALLOWED_PACKET, &max_packet );
         if( TokenizeConnectionString( selectedDSN, errorMsg ) )
         {
             err = m_pimpl->m_myconv.from_bytes( mysql_error( m_db ) );
@@ -2288,7 +2290,7 @@ int MySQLDatabase::NewTableCreation(std::vector<std::wstring> &errorMsg)
 
 int MySQLDatabase::AddDropTable(const std::wstring &catalog, const std::wstring &schemaName, const std::wstring &tableName, bool tableAdded, std::vector<std::wstring> &errorMsg)
 {
-    int result = 0;
+    int result = 0, res;
     int numFields = 0, numIndexes = 0;
     long tableId = 0;
     MYSQL_BIND params[3], results1[8], results2[9];
@@ -2305,6 +2307,7 @@ int MySQLDatabase::AddDropTable(const std::wstring &catalog, const std::wstring 
     std::vector<std::wstring> origFields, refFelds;
     FK_ONUPDATE update_constraint = NO_ACTION_UPDATE;
     FK_ONDELETE delete_constraint = NO_ACTION_DELETE;
+    std::unique_ptr<char[]> str_data1, str_data2, str_data3;
 #if MYSQL_VERSION_ID > 80001
     bool isNull1[8], err1[8], isNull2[9], err2[9];
 #else
@@ -2312,14 +2315,44 @@ int MySQLDatabase::AddDropTable(const std::wstring &catalog, const std::wstring 
 #endif
     if( tableAdded )
     {
+        res = mysql_query( m_db, "SET SESSION net_read_timeout = 600" );
+        if( res )
+        {
+            std::wstring err = m_pimpl->m_myconv.from_bytes( mysql_error( m_db ) );
+            errorMsg.push_back( err );
+            result = 1;
+        }
+        if( !result )
+        {
+            res = mysql_query( m_db, "SET SESSION net_write_timeout = 600" );
+            if( res )
+            {
+                std::wstring err = m_pimpl->m_myconv.from_bytes( mysql_error( m_db ) );
+                errorMsg.push_back( err );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            res = mysql_query( m_db, "SET SESSION wait_timeout = 28800" );
+            if( res )
+            {
+                std::wstring err = m_pimpl->m_myconv.from_bytes( mysql_error( m_db ) );
+                errorMsg.push_back( err );
+                result = 1;
+            }
+        }
         std::wstring owner = L"";
         std::wstring query2 = L"SELECT cols.column_name, cols.data_type, cols.character_maximum_length, cols.numeric_precision, cols.numeric_scale, cols.column_default, cols.is_nullable, cols.extra, (CASE WHEN kcu.column_name = cols.column_name THEN 1 ELSE 0 END) as pk_flag FROM information_schema.columns cols, information_schema.key_column_usage kcu WHERE kcu.constraint_name = 'PRIMARY' AND kcu.table_schema = cols.table_schema AND kcu.table_name = cols.table_name AND cols.table_catalog = ? AND cols.table_schema = ? AND cols.table_name = ? ORDER BY cols.ordinal_position";
         std::wstring query3 = L"SELECT kcu.constraint_name, kcu.column_name, kcu.ordinal_position, kcu.referenced_table_schema, kcu.referenced_table_name, kcu.referenced_column_name, rc.update_rule, rc.delete_rule FROM information_schema.key_column_usage kcu, information_schema.referential_constraints rc WHERE kcu.constraint_name = rc.constraint_name AND kcu.table_catalog = ? AND kcu.table_schema = ? AND kcu.table_name = ?";
         std::wstring query4 = L"SELECT index_name FROM information_schema.statistics WHERE table_catalog = ? AND table_schema = ? AND table_name = ?";
         memset( params, 0, sizeof( params ) );
-        if( GetTableId( catalog, schemaName, tableName, tableId, errorMsg ) )
-            result = 1;
-        else
+        if( !result )
+        {
+            if( GetTableId( catalog, schemaName, tableName, tableId, errorMsg ) )
+                result = 1;
+        }
+        if( !result )
         {
             res1 = mysql_stmt_init( m_db );
             if( !res1 )
@@ -2338,22 +2371,22 @@ int MySQLDatabase::AddDropTable(const std::wstring &catalog, const std::wstring 
                 result = 1;
             }
         }
-        memset( params, 0, sizeof( params ) );
-        len[0] = strlen( m_pimpl->m_myconv.to_bytes( catalog.c_str() ).c_str() ) + 1;
-        len[1] = strlen( m_pimpl->m_myconv.to_bytes( schemaName.c_str() ).c_str() ) + 1;
-        len[2] = strlen( m_pimpl->m_myconv.to_bytes( tableName.c_str() ).c_str() ) + 1;
-        std::unique_ptr<char[]> str_data1( new char[len[0]] );
-        std::unique_ptr<char[]> str_data2( new char[len[1]] );
-        std::unique_ptr<char[]> str_data3( new char[len[2]] );
-        memset( str_data1.get(), '\0', len[0] );
-        memset( str_data2.get(), '\0', len[1] );
-        memset( str_data3.get(), '\0', len[2] );
-        snprintf( str_data1.get(), len[0], "%s", m_pimpl->m_myconv.to_bytes( catalog.c_str() ).c_str() );
-        snprintf( str_data2.get(), len[1], "%s", m_pimpl->m_myconv.to_bytes( schemaName.c_str() ).c_str() );
-        snprintf( str_data3.get(), len[2], "%s", m_pimpl->m_myconv.to_bytes( tableName.c_str() ).c_str() );
-        len[0]--; len[1]--; len[2]--;
         if( !result )
         {
+            memset( params, 0, sizeof( params ) );
+            len[0] = strlen( m_pimpl->m_myconv.to_bytes( catalog.c_str() ).c_str() ) + 1;
+            len[1] = strlen( m_pimpl->m_myconv.to_bytes( schemaName.c_str() ).c_str() ) + 1;
+            len[2] = strlen( m_pimpl->m_myconv.to_bytes( tableName.c_str() ).c_str() ) + 1;
+            str_data1.reset( new char[len[0]] );
+            str_data2.reset( new char[len[1]] );
+            str_data3.reset( new char[len[2]] );
+            memset( str_data1.get(), '\0', len[0] );
+            memset( str_data2.get(), '\0', len[1] );
+            memset( str_data3.get(), '\0', len[2] );
+            snprintf( str_data1.get(), len[0], "%s", m_pimpl->m_myconv.to_bytes( catalog.c_str() ).c_str() );
+            snprintf( str_data2.get(), len[1], "%s", m_pimpl->m_myconv.to_bytes( schemaName.c_str() ).c_str() );
+            snprintf( str_data3.get(), len[2], "%s", m_pimpl->m_myconv.to_bytes( tableName.c_str() ).c_str() );
+            len[0]--; len[1]--; len[2]--;
             params[0].buffer_type = MYSQL_TYPE_STRING;
             params[0].buffer = (char*) str_data1.get();
             params[0].buffer_length = len[0];
@@ -2472,30 +2505,48 @@ int MySQLDatabase::AddDropTable(const std::wstring &catalog, const std::wstring 
         }
         if( !result )
         {
-            while( !mysql_stmt_fetch( res1 ) )
+            while( true )
             {
-                if( !strcmp( updateCon, "SET NULL" ) )
-                    update_constraint = SET_NULL_UPDATE;
-                if( !strcmp( updateCon, "SET DEFAULT" ) )
-                    update_constraint = SET_DEFAULT_UPDATE;
-                if( !strcmp( updateCon, "RESTRICT" ) )
-                    update_constraint = RESTRICT_UPDATE;
-                if( !strcmp( deleteCon, "CASCADE" ) )
-                    delete_constraint = CASCADE_DELETE;
-                if( !strcmp( deleteCon, "SET NULL" ) )
-                    delete_constraint = SET_NULL_DELETE;
-                if( !strcmp( deleteCon, "SET DEFAULT" ) )
-                    delete_constraint = SET_DEFAULT_DELETE;
-                if( !strcmp( deleteCon, "RESTRICT" ) )
-                    delete_constraint = RESTRICT_DELETE;
-//            id, name, orig_schema, table_name, original_field, ref_schema, ref_table, referenced_field, origFields, refFields, update_constraint, delete_constraint, match = -1
-                foreign_keys[ordinal].push_back( new FKField( ordinal, m_pimpl->m_myconv.from_bytes( constraintName ), schemaName, tableName, m_pimpl->m_myconv.from_bytes( fieldName ),
-                                                           m_pimpl->m_myconv.from_bytes( refTableSchema ),
-                                                           m_pimpl->m_myconv.from_bytes( refTableName ),
-                                                           m_pimpl->m_myconv.from_bytes( refTableField ),
-                                                           origFields, refFelds,
-                                                           update_constraint, delete_constraint ) );
-                fk_names.push_back( m_pimpl->m_myconv.from_bytes( fieldName ) );
+                switch( res = mysql_stmt_fetch( res1 ) )
+                {
+                case 0:
+                {
+                    if( !strcmp( updateCon, "SET NULL" ) )
+                        update_constraint = SET_NULL_UPDATE;
+                    if( !strcmp( updateCon, "SET DEFAULT" ) )
+                        update_constraint = SET_DEFAULT_UPDATE;
+                    if( !strcmp( updateCon, "RESTRICT" ) )
+                        update_constraint = RESTRICT_UPDATE;
+                    if( !strcmp( deleteCon, "CASCADE" ) )
+                        delete_constraint = CASCADE_DELETE;
+                    if( !strcmp( deleteCon, "SET NULL" ) )
+                        delete_constraint = SET_NULL_DELETE;
+                    if( !strcmp( deleteCon, "SET DEFAULT" ) )
+                        delete_constraint = SET_DEFAULT_DELETE;
+                    if( !strcmp( deleteCon, "RESTRICT" ) )
+                        delete_constraint = RESTRICT_DELETE;
+//                id, name, orig_schema, table_name, original_field, ref_schema, ref_table, referenced_field, origFields, refFields, update_constraint, delete_constraint, match = -1
+                    foreign_keys[ordinal].push_back( new FKField( ordinal, m_pimpl->m_myconv.from_bytes( constraintName ), schemaName, tableName, m_pimpl->m_myconv.from_bytes( fieldName ),
+                                                               m_pimpl->m_myconv.from_bytes( refTableSchema ),
+                                                               m_pimpl->m_myconv.from_bytes( refTableName ),
+                                                               m_pimpl->m_myconv.from_bytes( refTableField ),
+                                                               origFields, refFelds,
+                                                               update_constraint, delete_constraint ) );
+                    fk_names.push_back( m_pimpl->m_myconv.from_bytes( fieldName ) );
+                    break;
+                }
+                case 1:
+                {
+                    std::wstring err = m_pimpl->m_myconv.from_bytes( mysql_stmt_error( res1 ) );
+                    errorMsg.push_back( err );
+                    result = 1;
+                    break;
+                }
+                case MYSQL_NO_DATA:
+                    break;
+                }
+                if( res == MYSQL_NO_DATA || result )
+                    break;
             }
         }
         if( !result )
@@ -2634,43 +2685,60 @@ int MySQLDatabase::AddDropTable(const std::wstring &catalog, const std::wstring 
         }
         if( !result )
         {
-            while( !mysql_stmt_fetch( res2 ) )
+            while( true )
             {
-                int fieldSize, fieldPrecision;
-                std::wstring def;
-                std::wstring name = m_pimpl->m_myconv.from_bytes( fieldName );
-                std::wstring type = m_pimpl->m_myconv.from_bytes( fieldType );
-                if( !results2[5].is_null )
-                    def = m_pimpl->m_myconv.from_bytes( fieldDefault );
-                else
-                    def = L"";
-                auto isnull = m_pimpl->m_myconv.from_bytes( nullable ) == L"YES" ? true : false;
-                if( isNull2[2] )
+                switch( res = mysql_stmt_fetch( res2 ) )
                 {
-                    fieldSize = precision;
-                    fieldPrecision = scale;
-                }
-                else
+                case 0:
                 {
-                    fieldSize = stringLength;
-                    fieldPrecision = 0;
-                }
-                auto autoincrement = strcmp( extra, "auto_increment" ) ? false : true;
-                TableField *field = new TableField( name, type, fieldSize, fieldPrecision, schemaName + L"." + tableName + L"." + name, def, isnull, autoincrement, pk_flag, std::find( fk_names.begin(), fk_names.end(), name ) != fk_names.end() );
-                field->SetOwnerTable( schemaName, L"", tableName );
-                if( GetFieldProperties( tableName, schemaName, L"", name, field, errorMsg ) )
-                {
-                    fields.erase( fields.begin(), fields.end() );
-                    pk.erase( pk.begin(), pk.end() );
-                    foreign_keys.erase( foreign_keys.begin(), foreign_keys.end() );
-                    numFields = 0;
-                    result = 1;
+                    int fieldSize, fieldPrecision;
+                    std::wstring def;
+                    std::wstring name = m_pimpl->m_myconv.from_bytes( fieldName );
+                    std::wstring type = m_pimpl->m_myconv.from_bytes( fieldType );
+                    if( !results2[5].is_null )
+                        def = m_pimpl->m_myconv.from_bytes( fieldDefault );
+                    else
+                        def = L"";
+                    auto isnull = m_pimpl->m_myconv.from_bytes( nullable ) == L"YES" ? true : false;
+                    if( isNull2[2] )
+                    {
+                        fieldSize = precision;
+                        fieldPrecision = scale;
+                    }
+                    else
+                    {
+                        fieldSize = stringLength;
+                        fieldPrecision = 0;
+                    }
+                    auto autoincrement = strcmp( extra, "auto_increment" ) ? false : true;
+                    TableField *field = new TableField( name, type, fieldSize, fieldPrecision, schemaName + L"." + tableName + L"." + name, def, isnull, autoincrement, pk_flag, std::find( fk_names.begin(), fk_names.end(), name ) != fk_names.end() );
+                    field->SetOwnerTable( schemaName, L"", tableName );
+                    if( GetFieldProperties( tableName, schemaName, L"", name, field, errorMsg ) )
+                    {
+                        fields.erase( fields.begin(), fields.end() );
+                        pk.erase( pk.begin(), pk.end() );
+                        foreign_keys.erase( foreign_keys.begin(), foreign_keys.end() );
+                        numFields = 0;
+                        result = 1;
+                        break;
+                    }
+                    fields.push_back( field );
+                    if( pk_flag )
+                        pk.push_back( name );
+                    numFields++;
                     break;
                 }
-                fields.push_back( field );
-                if( pk_flag )
-                    pk.push_back( name );
-                numFields++;
+                case 1:
+                {
+                    std::wstring err = m_pimpl->m_myconv.from_bytes( mysql_stmt_error( res2 ) );
+                    errorMsg.push_back( err );
+                    result = 1;
+                }
+                case MYSQL_NO_DATA:
+                    break;
+                }
+                if( res == MYSQL_NO_DATA || result )
+                    break;
             }
         }
         if( !result )
