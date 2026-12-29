@@ -59,7 +59,6 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     m_properties->Append( new wxPropertyCategory( _( "Authentication" ) ) );
     auto prop1 = m_properties->Append( new wxStringProperty( _( "Authentication Method" ), _( "The product authentication type used for the connection" ), fullOptions->m_connection.m_mode ) );
     m_properties->SetPropertyReadOnly( prop1 );
-    m_properties->SetMinSize( wxSize( m_properties->GetBestSize().x + m_properties->GetWindowBorderSize().x, 20 * m_properties->GetRowHeight() ) );
     auto prop2 = m_properties->Append( new wxStringProperty( _( "User Name" ), _( "The name of the user or login used to connect" ), fullOptions->m_connectedUser ) );
     m_properties->SetPropertyReadOnly( prop2 );
     m_properties->Append( new wxPropertyCategory( _( "Connection" ) ) );
@@ -83,28 +82,29 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     m_properties->Append( new wxPropertyCategory( _( "Product" ) ) );
     auto prop11 = m_properties->Append( new wxStringProperty( _( "Product Version" ), _( "SQL Server product version" ), fullOptions->m_connection.m_productVersion ) );
     m_properties->SetPropertyReadOnly( prop11 );
-    auto prop12 = m_properties->Append( new wxStringProperty( _( "Server Name" ), _( "SQL Server name" ), fullOptions->m_connection.m_serverName ) );
+    auto prop12 = m_properties->Append( new wxStringProperty( _( "Server Name" ), _( "Name of the server running the SQL Server product" ), fullOptions->m_connection.m_serverName.substr( 0, fullOptions->m_connection.m_serverName.find( '\\' ) ) ) );
     m_properties->SetPropertyReadOnly( prop12 );
-    auto prop13 = m_properties->Append( new wxStringProperty( _( "Instance Name" ), _( "SQL Server instance name" ), fullOptions->m_connection.m_serverName ) );
+    auto prop13 = m_properties->Append( new wxStringProperty( _( "Instance Name" ), _( "Instance name of the server" ), fullOptions->m_connection.m_instanceName ) );
     m_properties->SetPropertyReadOnly( prop13 );
-    auto prop14 = m_properties->Append( new wxStringProperty( _( "Language" ), _( "SQL Server language name" ), fullOptions->m_connection.m_language ) );
+    auto prop14 = m_properties->Append( new wxStringProperty( _( "Language" ), _( "The language version of the SQL Server product" ), fullOptions->m_connection.m_language ) );
     m_properties->SetPropertyReadOnly( prop14 );
-    auto prop15 = m_properties->Append( new wxStringProperty( _( "Collation" ), _( "SQL Server collation name" ), fullOptions->m_connection.m_collation ) );
+    auto prop15 = m_properties->Append( new wxStringProperty( _( "Collation" ), _( "Collation of the server product" ), fullOptions->m_connection.m_collation ) );
     m_properties->SetPropertyReadOnly( prop15 );
     m_properties->Append( new wxPropertyCategory( _( "Server Environment" ) ) );
-    auto prop16 = m_properties->Append( new wxStringProperty( _( "Computer Name" ), _( "" ), fullOptions->m_connection.m_hostName ) );
+    auto prop16 = m_properties->Append( new wxStringProperty( _( "Computer Name" ), _( "Name of the server computer that is running the product" ), fullOptions->m_connection.m_hostName ) );
     m_properties->SetPropertyReadOnly( prop16 );
-    auto prop17 = m_properties->Append( new wxStringProperty( _( "Platform" ), _( "" ), fullOptions->m_connection.m_platform ) );
+    auto prop17 = m_properties->Append( new wxStringProperty( _( "Platform" ), _( "Operating system name, manufacturer name and CPU family of the server" ), fullOptions->m_connection.m_platform ) );
     m_properties->SetPropertyReadOnly( prop17 );
-    auto prop18 = m_properties->Append( new wxStringProperty( _( "Operating System" ), _( "" ), fullOptions->m_connection.m_osVersion ) );
+    auto prop18 = m_properties->Append( new wxStringProperty( _( "Operating System" ), _( "Version of Microsoft Windows installed on the server" ), fullOptions->m_connection.m_osVersion ) );
     m_properties->SetPropertyReadOnly( prop18 );
-    auto prop19 = m_properties->Append( new wxIntProperty( _( "Processors" ), _( "Number of processors" ), fullOptions->m_connection.m_cpuCount ) );
+    auto prop19 = m_properties->Append( new wxIntProperty( _( "Processors" ), _( "Number of processors in the server" ), fullOptions->m_connection.m_cpuCount ) );
     m_properties->SetPropertyReadOnly( prop19 );
-    auto prop20 = m_properties->Append( new wxIntProperty( _( "Operating System Memory" ), _( "Number of processors" ), fullOptions->m_connection.m_ram ) );
+    auto prop20 = m_properties->Append( new wxIntProperty( _( "Operating System Memory" ), _( "The amount of memory associated to the operating system on the server" ), fullOptions->m_connection.m_ram ) );
     m_properties->SetPropertyReadOnly( prop20 );
+    m_properties->SetMinSize( wxSize( m_properties->GetBestSize().x + m_properties->GetWindowBorderSize().x, 25 * m_properties->GetRowHeight() ) );
     sizer_3->Add( m_properties, 1, wxEXPAND, 0 );
     sizer_3->Add( 5, 5, 0, wxEXPAND, 0 );
-    auto sizer_4 = new wxStaticBoxSizer(new wxStaticBox(panel_1, wxID_ANY, wxEmptyString), wxVERTICAL);
+    auto sizer_4 = new wxStaticBoxSizer( new wxStaticBox( panel_1, wxID_ANY, wxEmptyString ), wxVERTICAL );
     sizer_3->Add( sizer_4, 0, wxEXPAND, 0 );
     m_propertyName = new wxStaticText( sizer_4->GetStaticBox(), wxID_ANY, _( "Property Name" ) );
     m_propertyName->SetFont( m_propertyName->GetFont().Bold() );
@@ -127,6 +127,7 @@ ConnectionProperties::ConnectionProperties(wxWindow *parent, wxWindowID id, cons
     Layout();
     // end wxGlade
     Fit();
+    m_properties->FitColumns();
     m_properties->SetSplitterLeft();
 }
 
