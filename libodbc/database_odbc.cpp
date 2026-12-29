@@ -10202,7 +10202,10 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             query35 = L"SELECT SERVERPROPERTY('Edition') AS Edition, SERVERPROPERTY('ProductVersion') AS ProductVersion";
             query36 = L"SELECT @@SERVERNAME";
             query37 = L"SELECT @@SERVICENAME, @@LANGUAGE, CONVERT(varchar(256), SERVERPROPERTY('Collation')), SERVERPROPERTY('MachineName')";
-            query38 = L"SELECT host_platform FROM sys.dm_os_host_info";
+            if( GetTableVector().m_versionMajor >= 14  )
+                query38 = L"SELECT CASE WHEN CHARINDEX('NT', @@VERSION) = 0 THEN 'Windows Server' ELSE 'NT' END, SELECT CASE WHEB CAST( SERVERPROPERTY( 'Edition' AS NVARCHAE( 100 ) ) LIKE '%64-bit%' THEN 'NT 32-bit' ELSE '64-bit'";
+            else
+                query38 = L"SELECT CASE WHEN CHARINDEX('NT', @@VERSION) = 0 THEN 'Windows Server' ELSE 'NT' END, CASE WHEN @@VERSION LIKE '%<X64>%' THEN 'x64' ELSE '32' END";
             query39 = L"SELECT windows_release FROM sys.dm_os_windows_info";
             query40 = L"SELECT cpu_count FROM sys.dm_os_sys_info";
             query41 = L"SELECT total_physical_memory_kb / 1024 FROM sys.dm_os_sys_memory";
@@ -10635,8 +10638,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
-                result = 1;            SQLINTEGER cbOptions = 0;
-
+                result = 1;
             }
         }
         if( !result )
@@ -11163,11 +11165,21 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
                 result = 1;
             }
         }
-        SQLWCHAR platform[100];
+        SQLWCHAR platform[30], bitness[10];
         if( !result )
         {
             cbOptions[1] = SQL_NTS;
-            ret = SQLBindCol( m_hstmt, 1, SQL_C_WCHAR, &platform, 100, &cbOptions[1] );
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_WCHAR, &platform, 30, &cbOptions[1] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[2] = SQL_NTS;
+            ret = SQLBindCol( m_hstmt, 2, SQL_C_WCHAR, &bitness, 10, &cbOptions[2] );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );
@@ -11185,6 +11197,8 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             else
             {
                 str_to_uc_cpy( static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_platform, platform );
+                static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_platform += L" ";
+                str_to_uc_cpy( static_cast<SQLServerCreateDBOptions &>( options ).m_connection.m_platform, bitness );
             }
         }
         if( !result )
