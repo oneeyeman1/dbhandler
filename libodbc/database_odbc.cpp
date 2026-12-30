@@ -10180,7 +10180,8 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             GetErrorMessage( errorMsg, STMT_ERROR );
             result = 1;
         }
-        std::wstring query6, query7, query8, query9, query10, query11, query30, query31, query32, query33, query34, query35, query36, query37, query38, query39, query40, query41;
+        std::wstring query6, query7, query8, query9, query10, query11, query12;
+        std::wstring query30, query31, query32, query33, query34, query35, query36, query37, query38, query39, query40, query41;
         if( !result )
         {
             query1 = L"SELECT name FROM sys.fn_helpcollations()";
@@ -10194,6 +10195,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             query9 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'transform noise words'";
             query10 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'two digit year cutoff'";
             query11 = L"SELECT is_cursor_close_on_commit_on FROM sys.databases";
+            query12 = L"SELECT snapshot_isolation_state, is_ansi_null_default_on FROM sys.databases WHERE name = 'model'";
             query30 = L"SELECT CASE SERVERPROPERTY('IsIntegratedSecurityOnly')  WHEN 1 THEN 'Windows Authentication' WHEN 0 THEN 'Windows and SQL Server Authentication (Mixed Mode)' END AS [Authentication Mode]";
             query31 = L"SELECT @@SPID";
             query32 = L"SELECT CONNECTIONPROPERTY( 'net_transport' )";
@@ -10714,6 +10716,56 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         {
             cbOptions[0] = 0;
             ret = SQLBindCol( m_hstmt, 1, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.closeCursor, 0, &cbOptions[0] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLFetch( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            ret = SQLCloseCursor( m_hstmt );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            qry.reset( new SQLWCHAR[query12.length() + 2] );
+            memset( qry.get(), '\0', query12.length() + 2 );
+            uc_to_str_cpy( qry.get(), query12 );
+            ret = SQLExecDirect( m_hstmt, qry.get(), SQL_NTS );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[0] = 0;
+            ret = SQLBindCol( m_hstmt, 1, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.snapshotIsolation, 0, &cbOptions[0] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[1] = 0;
+            ret = SQLBindCol( m_hstmt, 2, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.ansinull, 0, &cbOptions[0] );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );

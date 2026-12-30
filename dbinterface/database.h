@@ -80,7 +80,7 @@ struct SQLServerCreateDBOptions : public CreateDBOptions
     };
     struct options
     {
-        bool isAutoClose, isAutoCreateStat, isAutoShrink, isAutoUpdateStat, isAutoUpdateStatAsnc, closeCursor, fsAccess;
+        bool isAutoClose, isAutoCreateStat, isAutoShrink, isAutoUpdateStat, isAutoUpdateStatAsnc, closeCursor, fsAccess, snapshotIsolation, ansinull;
         int defaultFulltextLCID, nestedTriggers, transformNoise, twoDigitYear, defaultCursor;
         std::wstring defaultLanguage, fsDirName;
     } m_options;

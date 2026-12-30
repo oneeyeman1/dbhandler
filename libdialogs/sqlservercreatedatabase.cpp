@@ -513,7 +513,11 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
 
     m_options->Append( new wxPropertyCategory( _( "FILESTREAM" ) ) );
     m_options->Append( new wxDirProperty( _( "FILESTREAM Directory Name" ), _( "FILESTREAM Directory Name" ) ) );
-    m_options->Append( new wxBoolProperty( _( "FILESTREAM Non-Transacted Access" ), _( "FILESTREAM Non-Transacted Access" ) ) );
+    m_options->Append( new wxBoolProperty( _( "FILESTREAM Non-Transacted Access" ), _( "FILESTREAM Non-Transacted Access" ), m_fullOptions->m_options.fsAccess ) );
+
+    m_options->Append( new wxPropertyCategory( _( "Miscellaneous" ) ) );
+    m_options->Append( new wxBoolProperty( _( "Allow Snapshot Isolation" ), _( "" ), m_fullOptions->m_options.snapshotIsolation ) );
+    m_options->Append( new wxBoolProperty( _( "ANSI NULL Default" ), _( "" ), m_fullOptions->m_options.ansinull ) );
 
     m_options->SetInitialSize( wxSize( wxDefaultCoord, 13 * m_options->GetRowHeight() ) );
     sizer_25->Add( m_options, 1, wxEXPAND, 0 );
