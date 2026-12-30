@@ -517,7 +517,10 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
 
     m_options->Append( new wxPropertyCategory( _( "Miscellaneous" ) ) );
     m_options->Append( new wxBoolProperty( _( "Allow Snapshot Isolation" ), _( "" ), m_fullOptions->m_options.snapshotIsolation ) );
-    m_options->Append( new wxBoolProperty( _( "ANSI NULL Default" ), _( "" ), m_fullOptions->m_options.ansinull ) );
+    m_options->Append( new wxBoolProperty( _( "ANSI NULL Default" ), _( "" ), m_fullOptions->m_options.ansinulldefault ) );
+    m_options->Append( new wxBoolProperty( _( "ANSI NULL Enabled" ), _( "" ), m_fullOptions->m_options.ansinullenabled ) );
+    m_options->Append( new wxBoolProperty( _( "ANSI Padding Enabled" ), _( "" ), m_fullOptions->m_options.ansipadding ) );
+    m_options->Append( new wxBoolProperty( _( "ANSI Warbibgs Enabled" ), _( "" ), m_fullOptions->m_options.ansiwarnings ) );
 
     m_options->SetInitialSize( wxSize( wxDefaultCoord, 13 * m_options->GetRowHeight() ) );
     sizer_25->Add( m_options, 1, wxEXPAND, 0 );
