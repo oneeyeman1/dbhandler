@@ -520,9 +520,42 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_options->Append( new wxBoolProperty( _( "ANSI NULL Default" ), _( "" ), m_fullOptions->m_options.ansinulldefault ) );
     m_options->Append( new wxBoolProperty( _( "ANSI NULL Enabled" ), _( "" ), m_fullOptions->m_options.ansinullenabled ) );
     m_options->Append( new wxBoolProperty( _( "ANSI Padding Enabled" ), _( "" ), m_fullOptions->m_options.ansipadding ) );
-    m_options->Append( new wxBoolProperty( _( "ANSI Warbibgs Enabled" ), _( "" ), m_fullOptions->m_options.ansiwarnings ) );
+    m_options->Append( new wxBoolProperty( _( "ANSI Warnings Enabled" ), _( "" ), m_fullOptions->m_options.ansiwarnings ) );
+    m_options->Append( new wxBoolProperty( _( "Arithmetic Abort Enabled" ), _( "" ), m_fullOptions->m_options.arithabort ) );
+    m_options->Append( new wxBoolProperty( _( "Concatenate NULL Yields NULL" ), _( "" ), m_fullOptions->m_options.concatnull ) );
+    auto property = m_options->Append( new wxBoolProperty( _( "Cross-database Ownership Chaining Enabled" ), _( "" ), m_fullOptions->m_options.dbchain ) );
+    if( !m_fullOptions->m_options.dbchainEnabled )
+        m_options->SetPropertyReadOnly( property );
+    m_options->Append( new wxBoolProperty( _( "Date Correlation Optimization Enabled" ), _( "" ), m_fullOptions->m_options.datecorrelation ) );
+    m_options->Append( new wxBoolProperty( _( "Is Read Committed Snapshot On" ), _( "" ), m_fullOptions->m_options.readcomittedsnapshot ) );
+    m_options->Append( new wxBoolProperty( _( "Numeric Round-Abort" ), _( "" ), m_fullOptions->m_options.numericroundabort ) );
+    const wxString stringChoices[] =
+    {
+        "Forced",
+        "Simpple"
+    };
+    const int intValues[] =
+    {
+        0, 1
+    };
+    property = m_options->Append( new wxEnumProperty( _( "Parameterization" ), _( "" ), wxArrayString( WXSIZEOF( stringChoices ), stringChoices ), wxArrayInt( intValues, intValues + WXSIZEOF( intValues ) ) ) );
+    if( m_fullOptions->m_options.parameterization )
+        property->SetChoiceSelection( 0 );
+    else
+        property->SetChoiceSelection( 1 );
+    m_options->Append( new wxBoolProperty( _( "Quoted Identifiers Enabled" ), _( "" ), m_fullOptions->m_options.quotedidentifiers ) );
+    m_options->Append( new wxBoolProperty( _( "Recursive Triggera Enabled" ), _( "" ), m_fullOptions->m_options.recursivetriggers ) );
 
-    m_options->SetInitialSize( wxSize( wxDefaultCoord, 13 * m_options->GetRowHeight() ) );
+    m_options->SetInitialSize( wxSize( wxDefaultCoord, 17 * m_options->GetRowHeight() ) );
+    auto font = m_options->GetFont().MakeBold();
+    for( auto i = m_options->GetVIterator( wxPG_ITERATE_PROPERTIES ); i.AtEnd(); i.Next() )
+    {
+        auto prop = i.GetProperty();
+        auto cell = prop->GetCell( 1 );
+        cell.SetFont( font );
+        prop->SetCell( 1, cell );
+    }
+    m_options->Refresh();
     sizer_25->Add( m_options, 1, wxEXPAND, 0 );
     sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
     auto sizer_26 = new wxStaticBoxSizer( new wxStaticBox( m_mainPanel2, wxID_ANY, wxEmptyString ), wxHORIZONTAL );
