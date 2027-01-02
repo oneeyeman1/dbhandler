@@ -10195,7 +10195,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             query9 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'transform noise words'";
             query10 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'two digit year cutoff'";
             query11 = L"SELECT is_cursor_close_on_commit_on FROM sys.databases";
-            query12 = L"SELECT snapshot_isolation_state, is_ansi_null_default_on, is_ansi_nulls_on, is_ansi_padding_on, is_ansi_warnings_on, is_arithabort_on, is_concat_null_yields_null_on, is_db_chaining_on, is_date_correlation_on, is_read_committed_snapshot_on, is_numeric_roundabort_on, is_parameterization_forced, is_quoted_identifier_on FROM sys.databases, is_recursive_triggers_on WHERE name = 'model'";
+            query12 = L"SELECT snapshot_isolation_state, is_ansi_null_default_on, is_ansi_nulls_on, is_ansi_padding_on, is_ansi_warnings_on, is_arithabort_on, is_concat_null_yields_null_on, is_db_chaining_on, is_date_correlation_on, is_read_committed_snapshot_on, is_numeric_roundabort_on, is_parameterization_forced, is_quoted_identifier_on FROM sys.databases, is_recursive_triggers_on, is_trustworthy_on, page_verify_option, target_recovery_time_in_seconds, is_broker_enabled WHERE name = 'model'";
             query13 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'cross db ownership chaining'";
             query30 = L"SELECT CASE SERVERPROPERTY('IsIntegratedSecurityOnly')  WHEN 1 THEN 'Windows Authentication' WHEN 0 THEN 'Windows and SQL Server Authentication (Mixed Mode)' END AS [Authentication Mode]";
             query31 = L"SELECT @@SPID";
@@ -10887,6 +10887,46 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         {
             cbOptions[13] = 0;
             ret = SQLBindCol( m_hstmt, 14, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.recursivetriggers, 0, &cbOptions[13] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[14] = 0;
+            ret = SQLBindCol( m_hstmt, 15, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.trustworthy, 0, &cbOptions[14] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[15] = 0;
+            ret = SQLBindCol( m_hstmt, 16, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.pageverify, 0, &cbOptions[15] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[16] = 0;
+            ret = SQLBindCol( m_hstmt, 17, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.targetrecovery, 0, &cbOptions[16] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[17] = 0;
+            ret = SQLBindCol( m_hstmt, 18, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.servicebroker, 0, &cbOptions[17] );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );

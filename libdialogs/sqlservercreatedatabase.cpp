@@ -538,13 +538,32 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     {
         0, 1
     };
-    property = m_options->Append( new wxEnumProperty( _( "Parameterization" ), _( "" ), wxArrayString( WXSIZEOF( stringChoices ), stringChoices ), wxArrayInt( intValues, intValues + WXSIZEOF( intValues ) ) ) );
+    property = m_options->Append( new wxEnumProperty( _( "Parameterization" ), "", wxArrayString( WXSIZEOF( stringChoices ), stringChoices ), wxArrayInt( intValues, intValues + WXSIZEOF( intValues ) ) ) );
     if( m_fullOptions->m_options.parameterization )
         property->SetChoiceSelection( 0 );
     else
         property->SetChoiceSelection( 1 );
-    m_options->Append( new wxBoolProperty( _( "Quoted Identifiers Enabled" ), _( "" ), m_fullOptions->m_options.quotedidentifiers ) );
-    m_options->Append( new wxBoolProperty( _( "Recursive Triggera Enabled" ), _( "" ), m_fullOptions->m_options.recursivetriggers ) );
+    m_options->Append( new wxBoolProperty( _( "Quoted Identifiers Enabled" ), "", m_fullOptions->m_options.quotedidentifiers ) );
+    m_options->Append( new wxBoolProperty( _( "Recursive Triggera Enabled" ), "", m_fullOptions->m_options.recursivetriggers ) );
+    m_options->Append( new wxBoolProperty( _( "Trustworthy" ), "", m_fullOptions->m_options.trustworthy ) );
+
+    m_options->Append( new wxPropertyCategory( _( "Recovery" ) ) );
+    const wxString recoveryChoices[] =
+    {
+        _( "CHECKSUM" ),
+        _( "TORN_PAGE_DETECTION" ),
+        _( "NONE" )
+    };
+    const short recoveryValues[] =
+    {
+        2, 1, 0
+    };
+    property = m_options->Append( new wxEnumProperty( _( "Page Recovery" ), "", wxArrayString( WXSIZEOF( recoveryChoices ), recoveryChoices ), wxArrayInt( recoveryValues, recoveryValues + WXSIZEOF( recoveryValues ) ) ) );
+    property->SetChoiceSelection( m_fullOptions->m_options.pageverify );
+    m_options->Append( new wxIntProperty( _( "Target Recovery Time (Seconds)" ), "", m_fullOptions->m_options.targetrecovery ) );
+
+    m_options->Append( new wxPropertyCategory( _( "Service Broker" ) ) );
+    m_options->Append( new wxBoolProperty( _( "Broker Enabled" ), "", m_fullOptions->m_options.servicebroker ) );
 
     m_options->SetInitialSize( wxSize( wxDefaultCoord, 17 * m_options->GetRowHeight() ) );
     auto font = m_options->GetFont().MakeBold();

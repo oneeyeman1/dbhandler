@@ -80,8 +80,11 @@ struct SQLServerCreateDBOptions : public CreateDBOptions
     };
     struct options
     {
-        bool isAutoClose, isAutoCreateStat, isAutoShrink, isAutoUpdateStat, isAutoUpdateStatAsnc, closeCursor, fsAccess, snapshotIsolation, ansinulldefault, ansinullenabled, ansipadding, ansiwarnings, arithabort, concatnull, dbchain, dbchainEnabled, datecorrelation, readcomittedsnapshot, numericroundabort, parameterization, quotedidentifiers, recursivetriggers;
-        int defaultFulltextLCID, nestedTriggers, transformNoise, twoDigitYear, defaultCursor;
+        bool isAutoClose, isAutoCreateStat, isAutoShrink, isAutoUpdateStat, isAutoUpdateStatAsnc;
+        bool closeCursor, fsAccess, snapshotIsolation, ansinulldefault, ansinullenabled, ansipadding;
+        bool ansiwarnings, arithabort, concatnull, dbchain, dbchainEnabled, datecorrelation, readcomittedsnapshot;
+        bool numericroundabort, parameterization, quotedidentifiers, recursivetriggers, trustworthy, servicebroker;
+        int defaultFulltextLCID, nestedTriggers, transformNoise, twoDigitYear, defaultCursor, pageverify, targetrecovery;
         std::wstring defaultLanguage, fsDirName;
     } m_options;
     struct connection
