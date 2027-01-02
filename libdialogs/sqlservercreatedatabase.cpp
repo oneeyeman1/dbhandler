@@ -456,9 +456,10 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     sizer_25->Add( m_label14, 0, 0, 0 );
     sizer_25->Add( 5, 5, 0, wxEXPAND, 0 );
     m_options = new wxPropertyGrid( m_mainPanel2, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxPG_SPLITTER_AUTO_CENTER | wxPG_DEFAULT_STYLE );
-    m_options->Bind( wxEVT_PG_SELECTED, &SQLServerNewDB::OnOptionPropertyChange, this );
-    m_options->Bind( wxEVT_PG_ITEM_COLLAPSED, &SQLServerNewDB::OnOptionPropertyChange, this );
-    m_options->Bind( wxEVT_PG_ITEM_EXPANDED, &SQLServerNewDB::OnOptionPropertyChange, this );
+    m_options->Bind( wxEVT_PG_SELECTED, &SQLServerNewDB::OnOptionPropertySelected, this );
+    m_options->Bind( wxEVT_PG_ITEM_COLLAPSED, &SQLServerNewDB::OnOptionPropertySelected, this );
+    m_options->Bind( wxEVT_PG_ITEM_EXPANDED, &SQLServerNewDB::OnOptionPropertySelected, this );
+    m_options->Bind( wxEVT_PG_CHANGED, &SQLServerNewDB::OnOptionPropertyEdited, this );
 
     m_options->Append( new wxPropertyCategory( _( "Automatic" ) ) );
     m_options->Append( new wxBoolProperty( _( "Auto Close" ), _( "Auto Close" ), m_fullOptions->m_options.isAutoClose ) );
@@ -516,19 +517,19 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_options->Append( new wxBoolProperty( _( "FILESTREAM Non-Transacted Access" ), _( "FILESTREAM Non-Transacted Access" ), m_fullOptions->m_options.fsAccess ) );
 
     m_options->Append( new wxPropertyCategory( _( "Miscellaneous" ) ) );
-    m_options->Append( new wxBoolProperty( _( "Allow Snapshot Isolation" ), _( "" ), m_fullOptions->m_options.snapshotIsolation ) );
-    m_options->Append( new wxBoolProperty( _( "ANSI NULL Default" ), _( "" ), m_fullOptions->m_options.ansinulldefault ) );
-    m_options->Append( new wxBoolProperty( _( "ANSI NULL Enabled" ), _( "" ), m_fullOptions->m_options.ansinullenabled ) );
-    m_options->Append( new wxBoolProperty( _( "ANSI Padding Enabled" ), _( "" ), m_fullOptions->m_options.ansipadding ) );
-    m_options->Append( new wxBoolProperty( _( "ANSI Warnings Enabled" ), _( "" ), m_fullOptions->m_options.ansiwarnings ) );
-    m_options->Append( new wxBoolProperty( _( "Arithmetic Abort Enabled" ), _( "" ), m_fullOptions->m_options.arithabort ) );
-    m_options->Append( new wxBoolProperty( _( "Concatenate NULL Yields NULL" ), _( "" ), m_fullOptions->m_options.concatnull ) );
-    auto property = m_options->Append( new wxBoolProperty( _( "Cross-database Ownership Chaining Enabled" ), _( "" ), m_fullOptions->m_options.dbchain ) );
+    m_options->Append( new wxBoolProperty( _( "Allow Snapshot Isolation" ), "", m_fullOptions->m_options.snapshotIsolation ) );
+    m_options->Append( new wxBoolProperty( _( "ANSI NULL Default" ), "", m_fullOptions->m_options.ansinulldefault ) );
+    m_options->Append( new wxBoolProperty( _( "ANSI NULL Enabled" ), "", m_fullOptions->m_options.ansinullenabled ) );
+    m_options->Append( new wxBoolProperty( _( "ANSI Padding Enabled" ), "", m_fullOptions->m_options.ansipadding ) );
+    m_options->Append( new wxBoolProperty( _( "ANSI Warnings Enabled" ), "", m_fullOptions->m_options.ansiwarnings ) );
+    m_options->Append( new wxBoolProperty( _( "Arithmetic Abort Enabled" ), "", m_fullOptions->m_options.arithabort ) );
+    m_options->Append( new wxBoolProperty( _( "Concatenate NULL Yields NULL" ), "", m_fullOptions->m_options.concatnull ) );
+    auto property = m_options->Append( new wxBoolProperty( _( "Cross-database Ownership Chaining Enabled" ), "", m_fullOptions->m_options.dbchain ) );
     if( !m_fullOptions->m_options.dbchainEnabled )
         m_options->SetPropertyReadOnly( property );
-    m_options->Append( new wxBoolProperty( _( "Date Correlation Optimization Enabled" ), _( "" ), m_fullOptions->m_options.datecorrelation ) );
-    m_options->Append( new wxBoolProperty( _( "Is Read Committed Snapshot On" ), _( "" ), m_fullOptions->m_options.readcomittedsnapshot ) );
-    m_options->Append( new wxBoolProperty( _( "Numeric Round-Abort" ), _( "" ), m_fullOptions->m_options.numericroundabort ) );
+    m_options->Append( new wxBoolProperty( _( "Date Correlation Optimization Enabled" ), "", m_fullOptions->m_options.datecorrelation ) );
+    m_options->Append( new wxBoolProperty( _( "Is Read Committed Snapshot On" ), "", m_fullOptions->m_options.readcomittedsnapshot ) );
+    m_options->Append( new wxBoolProperty( _( "Numeric Round-Abort" ), "", m_fullOptions->m_options.numericroundabort ) );
     const wxString stringChoices[] =
     {
         "Forced",
@@ -563,7 +564,19 @@ SQLServerNewDB::SQLServerNewDB(wxWindow* parent, wxWindowID id, const wxString& 
     m_options->Append( new wxIntProperty( _( "Target Recovery Time (Seconds)" ), "", m_fullOptions->m_options.targetrecovery ) );
 
     m_options->Append( new wxPropertyCategory( _( "Service Broker" ) ) );
-    m_options->Append( new wxBoolProperty( _( "Broker Enabled" ), "", m_fullOptions->m_options.servicebroker ) );
+    m_prop = m_options->Append( new wxBoolProperty( _( "Broker Enabled" ), "", m_fullOptions->m_options.servicebroker ) );
+    m_prop1 = m_options->Append( new wxBoolProperty( _( "Honor Broker Priority" ), "", m_fullOptions->m_options.brokerpriority ) );
+    m_prop2 = m_options->Append( new wxStringProperty( _( "Service Broker Identifier" ) ) );
+    if( m_fullOptions->m_options.servicebroker  )
+    {
+        m_options->DisableProperty( m_prop1 );
+        m_options->DisableProperty( m_prop2 );
+    }
+
+    m_options->Append( new wxPropertyCategory( _( "State" ) ) );
+    m_options->Append( new wxBoolProperty( _( "Database Read-Only" ), "", false ) );
+    property = m_options->Append( new wxStringProperty( _( "State" ), "", "NORMAL" ) );
+    m_options->DisableProperty( property );
 
     m_options->SetInitialSize( wxSize( wxDefaultCoord, 17 * m_options->GetRowHeight() ) );
     auto font = m_options->GetFont().MakeBold();
@@ -805,7 +818,7 @@ void SQLServerNewDB::OnBrowseOnwer(wxCommandEvent &WXUNUSED(event))
     dlg.ShowModal();
 }
 
-void SQLServerNewDB::OnOptionPropertyChange(wxPropertyGridEvent &event)
+void SQLServerNewDB::OnOptionPropertySelected(wxPropertyGridEvent &event)
 {
     m_option->SetLabel( event.GetProperty()->GetName() );
 }
@@ -816,3 +829,22 @@ void SQLServerNewDB::OnConnectionProperties(wxCommandEvent &WXUNUSED(event))
     dlg.Center();
     dlg.ShowModal();
 }
+
+void SQLServerNewDB::OnOptionPropertyEdited(wxPropertyGridEvent &event)
+{
+    auto prop = event.GetProperty();
+    if( prop == m_prop )
+    {
+        if( prop->GetValue() == true )
+        {
+            m_options->EnableProperty( m_prop1 );
+            m_options->EnableProperty( m_prop2 );
+        }
+        else
+        {
+            m_options->DisableProperty( m_prop1 );
+            m_options->DisableProperty( m_prop2 );
+        }
+    }
+}
+

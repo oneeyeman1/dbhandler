@@ -10195,7 +10195,7 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
             query9 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'transform noise words'";
             query10 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'two digit year cutoff'";
             query11 = L"SELECT is_cursor_close_on_commit_on FROM sys.databases";
-            query12 = L"SELECT snapshot_isolation_state, is_ansi_null_default_on, is_ansi_nulls_on, is_ansi_padding_on, is_ansi_warnings_on, is_arithabort_on, is_concat_null_yields_null_on, is_db_chaining_on, is_date_correlation_on, is_read_committed_snapshot_on, is_numeric_roundabort_on, is_parameterization_forced, is_quoted_identifier_on FROM sys.databases, is_recursive_triggers_on, is_trustworthy_on, page_verify_option, target_recovery_time_in_seconds, is_broker_enabled WHERE name = 'model'";
+            query12 = L"SELECT snapshot_isolation_state, is_ansi_null_default_on, is_ansi_nulls_on, is_ansi_padding_on, is_ansi_warnings_on, is_arithabort_on, is_concat_null_yields_null_on, is_db_chaining_on, is_date_correlation_on, is_read_committed_snapshot_on, is_numeric_roundabort_on, is_parameterization_forced, is_quoted_identifier_on, is_recursive_triggers_on, is_trustworthy_on, page_verify_option, target_recovery_time_in_seconds, is_broker_enabled, is_honor_broker_priority_on FROM sys.databases WHERE name = 'model'";
             query13 = L"SELECT value_in_use FROM sys.configurations WHERE name = 'cross db ownership chaining'";
             query30 = L"SELECT CASE SERVERPROPERTY('IsIntegratedSecurityOnly')  WHEN 1 THEN 'Windows Authentication' WHEN 0 THEN 'Windows and SQL Server Authentication (Mixed Mode)' END AS [Authentication Mode]";
             query31 = L"SELECT @@SPID";
@@ -10927,6 +10927,16 @@ int ODBCDatabase::GetCreateDBOptions(CreateDBOptions &options, std::vector<std::
         {
             cbOptions[17] = 0;
             ret = SQLBindCol( m_hstmt, 18, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.servicebroker, 0, &cbOptions[17] );
+            if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
+            {
+                GetErrorMessage( errorMsg, STMT_ERROR );
+                result = 1;
+            }
+        }
+        if( !result )
+        {
+            cbOptions[18] = 0;
+            ret = SQLBindCol( m_hstmt, 19, SQL_C_SSHORT, &static_cast<SQLServerCreateDBOptions &>( options ).m_options.brokerpriority, 0, &cbOptions[18] );
             if( ret != SQL_SUCCESS && ret != SQL_SUCCESS_WITH_INFO && ret != SQL_NO_DATA )
             {
                 GetErrorMessage( errorMsg, STMT_ERROR );

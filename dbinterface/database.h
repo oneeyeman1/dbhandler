@@ -84,8 +84,9 @@ struct SQLServerCreateDBOptions : public CreateDBOptions
         bool closeCursor, fsAccess, snapshotIsolation, ansinulldefault, ansinullenabled, ansipadding;
         bool ansiwarnings, arithabort, concatnull, dbchain, dbchainEnabled, datecorrelation, readcomittedsnapshot;
         bool numericroundabort, parameterization, quotedidentifiers, recursivetriggers, trustworthy, servicebroker;
+        bool brokerpriority, readonly = false;
         int defaultFulltextLCID, nestedTriggers, transformNoise, twoDigitYear, defaultCursor, pageverify, targetrecovery;
-        std::wstring defaultLanguage, fsDirName;
+        std::wstring defaultLanguage, fsDirName, brokerid;
     } m_options;
     struct connection
     {

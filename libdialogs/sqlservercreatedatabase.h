@@ -42,6 +42,7 @@ public:
 private:
     std::map<wxString, std::tuple<bool, bool> > m_filegroups;
     SQLServerCreateDBOptions *m_fullOptions;
+    wxPGProperty *m_prop, *m_prop1, *m_prop2;
 protected:
     // begin wxGlade: SQLServerNewDB::attributes
     wxPanel* m_panel;
@@ -102,8 +103,9 @@ protected:
     void OnCellChanged(wxGridEvent &event);
     void SOnFilesEditorCreated(wxGridEditorCreatedEvent &event);
     void OnBrowseOnwer(wxCommandEvent &event);
-    void OnOptionPropertyChange(wxPropertyGridEvent &event);
+    void OnOptionPropertySelected(wxPropertyGridEvent &event);
     void OnConnectionProperties(wxCommandEvent &event);
+    void OnOptionPropertyEdited(wxPropertyGridEvent &event);
 }; // wxGlade: end class
 
 
