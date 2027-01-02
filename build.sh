@@ -1,5 +1,6 @@
 export CFLAGS="-O0 -fsanitize=address"
 export LDFLAGS="-fsanitize=address"
+source /opt/sqlanywhere17/bin64/sa_config.sh
 rm -rf Debug
 autoreconf -i
 mkdir Debug
